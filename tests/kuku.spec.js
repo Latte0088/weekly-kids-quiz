@@ -54,4 +54,69 @@ test.describe("九九スピードアタック", () => {
     // 連続で同じ数字は出ない（山札の継ぎ目も含む）
     for (let i = 1; i < bs.length; i++) expect(bs[i]).not.toBe(bs[i - 1]);
   });
+
+  test("エンドレス: 10問を超えても終わらず、ベスト記録も残らない", async ({ page }) => {
+    await page.goto("/kuku/");
+    await page.locator('#countRow .pick-btn[data-count="endless"]').click();
+    await page.click("#startBtn");
+    await expect(page.locator("#view-game")).toBeVisible();
+    for (let i = 0; i < 12; i++) {
+      const a = Number(await page.locator("#qA").textContent());
+      const b = Number(await page.locator("#qB").textContent());
+      await tapDigits(page, a * b);
+      await page.waitForTimeout(150);
+    }
+    // 12問解いてもゲームは続き、問題番号は「13もんめ」形式になる
+    await expect(page.locator("#view-game")).toBeVisible();
+    await expect(page.locator("#view-result")).toBeHidden();
+    await expect(page.locator("#statQ")).toContainText("13もんめ");
+    await page.click("#backBtn");
+    await expect(page.locator("#view-start")).toBeVisible();
+    const bestKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter((k) => k.indexOf("kuku-best-") === 0)
+    );
+    expect(bestKeys).toEqual([]);
+  });
+
+  test("20もん: 最後まで解くと結果が出て、ベスト記録が保存される", async ({ page }) => {
+    await page.goto("/kuku/");
+    await page.locator("#danGrid .pick-btn").filter({ hasText: /^2のだん$/ }).click();
+    await page.locator('#countRow .pick-btn[data-count="20"]').click();
+    await page.click("#startBtn");
+    await expect(page.locator("#view-game")).toBeVisible();
+    for (let i = 0; i < 20; i++) {
+      const a = Number(await page.locator("#qA").textContent());
+      const b = Number(await page.locator("#qB").textContent());
+      expect(a).toBe(2);
+      await tapDigits(page, a * b);
+      await page.waitForTimeout(150);
+    }
+    await expect(page.locator("#view-result")).toBeVisible();
+    const best = await page.evaluate(() => localStorage.getItem("kuku-best-2-20"));
+    expect(best).not.toBeNull();
+  });
+
+  test("けすボタンで入力が消え、入れ直して正解できる", async ({ page }) => {
+    await page.goto("/kuku/");
+    await page.locator("#danGrid .pick-btn").filter({ hasText: /^9のだん$/ }).click();
+    await page.click("#startBtn");
+    await expect(page.locator("#view-game")).toBeVisible();
+    // 答えが2けたの問題になるまで進める（9のだんは 9×1 だけ答えが1けた）
+    for (let guard = 0; guard < 10; guard++) {
+      const len = await page.evaluate(() => String(cur.ans).length);
+      if (len === 2) break;
+      const a = Number(await page.locator("#qA").textContent());
+      const b = Number(await page.locator("#qB").textContent());
+      await tapDigits(page, a * b);
+      await page.waitForTimeout(150);
+    }
+    const ans = await page.evaluate(() => cur.ans);
+    expect(String(ans)).toHaveLength(2);
+    await tapDigits(page, String(ans)[0]);
+    await expect(page.locator("#qAns")).toHaveText(String(ans)[0]);
+    await page.click("#clearBtn");
+    await expect(page.locator("#qAns")).toHaveText("?");
+    await tapDigits(page, ans);
+    await expect(page.locator("#judgeFx")).toHaveClass(/show-ok/);
+  });
 });
