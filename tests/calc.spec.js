@@ -14,6 +14,21 @@ async function readQuestion(page) {
 }
 
 test.describe("たしざん・ひきざんスピードアタック", () => {
+  test("20もん: 最後まで解くとクリアになり、20もんのベスト記録が保存される", async ({ page }) => {
+    await page.goto("/calc/");
+    await page.locator('#countRow .pick-btn[data-count="20"]').click();
+    await page.click("#startBtn");
+    await expect(page.locator("#view-game")).toBeVisible();
+    for (let i = 0; i < 20; i++) {
+      const q = await readQuestion(page);
+      await tapDigits(page, q.ans);
+      await page.waitForTimeout(120);
+    }
+    await expect(page.locator("#view-result")).toBeVisible();
+    const best = await page.evaluate(() => localStorage.getItem("calc-best-plus-1-20"));
+    expect(best).not.toBeNull();
+  });
+
   test("1けた たしざん: 山札方式で a が 9問ごとに 1〜9 を一巡する", async ({ page }) => {
     await page.goto("/calc/");
     await page.click("#startBtn");

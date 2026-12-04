@@ -12,6 +12,18 @@ test("トップからゲームページを経てSTAR STRIKERへ進める", async
   await expect(page).toHaveURL(/\/games\/$/);
 });
 
+test("トップからゲームページを経てポヨンランへ進める", async ({ page }) => {
+  await page.goto("/");
+  await page.click('a[href="games/"]');
+  await expect(page).toHaveURL(/\/games\/$/);
+  await page.click('a[href="runner/"]');
+  await expect(page).toHaveURL(/\/games\/runner\/$/);
+  await expect(page.locator("#gameCanvas")).toBeVisible();
+  // ゲームページへ戻れる
+  await page.click('.site-bar a[href="../"]');
+  await expect(page).toHaveURL(/\/games\/$/);
+});
+
 test("STAR STRIKER: タイトル→タップで開始し、押し続けると弾が出る", async ({ page }) => {
   await page.goto("/games/star-striker/");
   await expect(page.locator("#gameCanvas")).toBeVisible();
