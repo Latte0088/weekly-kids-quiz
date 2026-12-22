@@ -20,7 +20,7 @@ async function answerCurrent(page) {
 }
 
 test.describe("九九の出題モード", () => {
-  test("じゅんばん・固定段: 2×1〜2×9 の順に出て、10問目は 2×1 に戻る。記録は jun キーに入る", async ({ page }) => {
+  test("じゅんばん・固定段: 2×1〜2×9 の順に9問出て ×9 で終わる。記録は jun キーに入る", async ({ page }) => {
     await page.goto("/kuku/");
     await page.locator("#danGrid .pick-btn").filter({ hasText: /^2のだん$/ }).click();
     await page.click('#orderRow .pick-btn[data-order="jun"]');
@@ -28,34 +28,34 @@ test.describe("九九の出題モード", () => {
     await page.click("#startBtn");
     await expect(page.locator("#view-game")).toBeVisible();
     const pairs = [];
-    for (let i = 0; i < 10; i++) pairs.push(await answerCurrent(page));
+    for (let i = 0; i < 9; i++) pairs.push(await answerCurrent(page));
     expect(pairs).toEqual([
-      [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 1],
+      [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9],
     ]);
     await expect(page.locator("#view-result")).toBeVisible();
     const keys = await page.evaluate(() => ({
-      jun: localStorage.getItem("kuku-best-jun-2-10"),
-      rnd: localStorage.getItem("kuku-best-2-10"),
+      jun: localStorage.getItem("kuku-best-jun-2-9"),
+      rnd: localStorage.getItem("kuku-best-2-9"),
     }));
     expect(keys.jun).not.toBeNull();
     expect(keys.rnd).toBeNull();
   });
 
-  test("じゅんばん・ミックス: 1×1〜1×9、2×1 の順に出る", async ({ page }) => {
+  test("じゅんばん・ミックス: 1×1〜1×9 の順に出る", async ({ page }) => {
     await page.goto("/kuku/");
     await page.click('#orderRow .pick-btn[data-order="jun"]');
     await page.click("#startBtn");
     const pairs = [];
-    for (let i = 0; i < 10; i++) pairs.push(await answerCurrent(page));
+    for (let i = 0; i < 9; i++) pairs.push(await answerCurrent(page));
     expect(pairs).toEqual([
-      [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [2, 1],
+      [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9],
     ]);
     await expect(page.locator("#view-result")).toBeVisible();
   });
 
   test("ベスト表示はモードごとに切り替わる", async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem("kuku-best-jun-3-10", "25.5");
+      localStorage.setItem("kuku-best-jun-3-9", "25.5");
     });
     await page.goto("/kuku/");
     await page.locator("#danGrid .pick-btn").filter({ hasText: /^3のだん$/ }).click();
@@ -71,7 +71,7 @@ test.describe("九九の出題モード", () => {
 
   test("おすすめ判定は じゅんばん の記録も「れんしゅう済み」とみなす", async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem("kuku-best-jun-1-10", "18.0");
+      localStorage.setItem("kuku-best-jun-1-9", "18.0");
     });
     await page.goto("/kuku/");
     await expect(page.locator("#osusumeBtn")).toContainText("2のだん");
@@ -97,16 +97,16 @@ test.describe("九九の出題モード", () => {
     await page.click("#startBtn");
     await expect(page.locator("#view-game")).toBeVisible();
     const pairs = [];
-    for (let i = 0; i < 10; i++) pairs.push(await answerCurrent(page));
+    for (let i = 0; i < 9; i++) pairs.push(await answerCurrent(page));
     expect(pairs.slice(0, 3)).toEqual([[1, 1], [1, 2], [1, 3]]);
     expect(pairs).toEqual([
-      [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 1],
+      [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9],
     ]);
     await expect(page.locator("#challengeResult")).toBeVisible();
     const stored = await page.evaluate(() => ({
       flag: localStorage.getItem("starStrikerPowerUp"),
-      jun: localStorage.getItem("kuku-best-jun-1-10"),
-      rnd: localStorage.getItem("kuku-best-1-10"),
+      jun: localStorage.getItem("kuku-best-jun-1-9"),
+      rnd: localStorage.getItem("kuku-best-1-9"),
     }));
     expect(stored.flag).toBe("1");
     expect(stored.jun).not.toBeNull();
