@@ -69,7 +69,7 @@
       .pick-btn.selected { background: var(--orange); color: #1a1206; }
       .count-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
       .start-btn {
-        width: 100%; margin-top: 22px; min-height: 72px;
+        width: 100%; margin: 0 0 22px; min-height: 72px;
         border: none; border-radius: 999px;
         background: var(--green); color: #fff;
         font-size: 1.5rem; font-weight: 800;
@@ -213,6 +213,7 @@
         <p class="challenge-banner" id="challengeBanner" hidden>🚀 パワーアップ ちょうせん！</p>
 
         <section class="panel">
+          <button class="start-btn" id="startBtn" type="button">▶ スタート！</button>
           <div class="sec-head">
             <h2 class="sec-title">1. だん を えらぶ</h2>
             <span class="best-label" id="bestLabel">ベスト: --.-<ruby>秒<rt>びょう</rt></ruby></span>
@@ -226,7 +227,7 @@
             <h2 class="sec-title">2. もんだいすう を えらぶ</h2>
           </div>
           <div class="count-row" id="countRow">
-            <button class="pick-btn" data-count="10" type="button">10もん</button>
+            <button class="pick-btn" data-count="9" type="button">9もん</button>
             <button class="pick-btn" data-count="20" type="button">20もん</button>
             <button class="pick-btn" data-count="endless" type="button">エンドレス</button>
           </div>
@@ -240,8 +241,7 @@
           </div>
           <p class="osusume-note" id="orderNote"></p>
 
-          <p class="challenge-info" id="challengeInfo" hidden>もんだいは 10もん。じゅんばん（×1、×2、…の じゅん）で でるから、テンポよく とけるよ！タイマーは 見えないから あせらなくて だいじょうぶ（じかんは そっと きろくされて、スピードアタックの ベストに はんえいされるよ）。<br />まちがえても、とけるまで おなじ もんだいが でるよ。</p>
-          <button class="start-btn" id="startBtn" type="button">▶ スタート！</button>
+          <p class="challenge-info" id="challengeInfo" hidden>もんだいは 9もん。じゅんばん（×1、×2、…の じゅん）で でるから、テンポよく とけるよ！タイマーは 見えないから あせらなくて だいじょうぶ（じかんは そっと きろくされて、スピードアタックの ベストに はんえいされるよ）。<br />まちがえても、とけるまで おなじ もんだいが でるよ。</p>
         </section>
 
         <div class="danger-zone">
@@ -266,7 +266,7 @@
         </div>
 
         <div class="status-row">
-          <div class="stat"><div class="label">もんだい</div><div class="value" id="statQ">1 / 10</div></div>
+          <div class="stat"><div class="label">もんだい</div><div class="value" id="statQ">1 / 9</div></div>
           <div class="stat" id="statTimeBox"><div class="label">タイム</div><div class="value time" id="statTime">0.0<ruby>秒<rt>びょう</rt></ruby></div></div>
           <div class="stat"><div class="label">れんぞくせいかい</div><div class="value streak" id="statStreak">0</div></div>
         </div>
@@ -334,7 +334,7 @@
 
       /* ---------- ゲームの九九チャレンジ（ご褒美方式） ---------- */
       // ゲームから来た時は「パワーアップチャレンジ」になる：おすすめの段・
-      // 10問固定・タイマーは非表示（裏で計時しベスト記録に反映）。正解でチャージが貯まり、クリアで
+      // 9問固定・タイマーは非表示（裏で計時しベスト記録に反映）。正解でチャージが貯まり、クリアで
       // 1ラン分のパワーアップ（ゲームごとのフラグ）がチャージされる。
       var CHALLENGES = {
         "star-striker": { key: "starStrikerPowerUp", home: "../games/star-striker/" },
@@ -346,7 +346,7 @@
       } catch (e) { /* よめなくても ふつうに あそべる */ }
       var challengeMode = !!(challengeParam && CHALLENGES[challengeParam]);
       var POWER_UP_KEY = challengeMode ? CHALLENGES[challengeParam].key : "starStrikerPowerUp";
-      var CHALLENGE_COUNT = 10;
+      var CHALLENGE_COUNT = 9;
       var chargeCount = 0;
 
       function hasChargedPowerUp() {
@@ -355,7 +355,7 @@
 
       /* ---------- 設定 ---------- */
       var dan = 0;            // 0 = ミックス, 1-9 = だん
-      var count = 10;         // 10 | 20 | Infinity (エンドレス)
+      var count = 9;          // 9 | 20 | Infinity (エンドレス)
       var order = "random";   // "random" = ランダム（山札） | "jun" = じゅんばん（昇順）
       var soundOn = true;
 
@@ -511,10 +511,10 @@
 
       function computeOsusume() {
         var dans = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-        // おすすめは10もんだけを候補にする（20もんは自分で選んだときだけ遊ぶ。
+        // おすすめは9もんだけを候補にする（20もんは自分で選んだときだけ遊ぶ。
         // 長いコースへアプリ側から誘導しないための仕様）
         var candidates = [];
-        dans.forEach(function (d) { candidates.push({ dan: d, count: 10 }); });
+        dans.forEach(function (d) { candidates.push({ dan: d, count: 9 }); });
         // きろくが無いものを優先（1のだん→9のだん→ミックスの順）
         for (var i = 0; i < candidates.length; i++) {
           if (bestFor(candidates[i].dan, candidates[i].count) === null) {
@@ -648,6 +648,11 @@
         // チャレンジ（ゲームのパワーアップ用）は開始の瞬間にも じゅんばん を
         // 強制する。途中で戻って選び直しても、チャレンジである限り昇順になる
         if (challengeMode) order = "jun";
+        // 前のゲームの判定バッジ（○×）が残っていると、画面の表示切替で
+        // CSSアニメーションが再起動して、スタート直後に○が再表示されて
+        // しまう。開始のたびに必ずリセットする（○×は判定の時だけ出す）
+        judgeFx.textContent = "";
+        judgeFx.classList.remove("show-ok", "show-ng");
         qIndex = 1;
         streak = 0;
         prev = null;
@@ -821,7 +826,7 @@
         if (chargeCount > 0) row.classList.add("pulse");
       }
 
-      /* ---------- チャレンジモードの準備（おすすめの段・10問・タイマーなし） ---------- */
+      /* ---------- チャレンジモードの準備（おすすめの段・9問・タイマーなし） ---------- */
       function applyChallengeSetup() {
         applyOsusumeSelection();
         count = CHALLENGE_COUNT;
