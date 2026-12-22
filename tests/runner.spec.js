@@ -139,7 +139,7 @@ test.describe("ポヨンラン", () => {
     await expect(page.locator("#challengeBanner")).toBeVisible();
     await page.click("#startBtn");
     // チャレンジは じゅんばん（1のだん ×1, ×2, ...）
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 9; i++) {
       const a = parseInt(await page.locator("#qA").textContent(), 10);
       const b = parseInt(await page.locator("#qB").textContent(), 10);
       expect(b).toBe(i % 9 + 1);

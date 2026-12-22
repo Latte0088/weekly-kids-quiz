@@ -256,7 +256,7 @@ let gameState = 'TITLE'; // 'TITLE' | 'PLAYING' | 'GAMEOVER'
 // ==========================================
 const POWER_UP_KEY = 'starStrikerPowerUp';
 
-// パワーアップは「1ラン消費型」: 九九チャレンジ（10問）をクリアするとフラグが貯まり、
+// パワーアップは「1ラン消費型」: 九九チャレンジ（9問）をクリアするとフラグが貯まり、
 // 次のラン開始の瞬間に消費されて、その1ランだけ シールド＋3WAY＋マグネット で遊べる。
 // ゲームオーバーで効果は終わり、また九九でチャージしたくなる仕組み。
 function hasChargedPowerUp() {
@@ -301,7 +301,7 @@ function drawChallengeButtons() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('✖️ 九九を 10もん といて', 0, -23);
+  ctx.fillText('✖️ 九九を 9もん といて', 0, -23);
   ctx.fillText('パワーアップ スタート！🚀', 0, 0);
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText(nextRewardText(), 0, 21);

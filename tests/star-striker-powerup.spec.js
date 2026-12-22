@@ -1,7 +1,7 @@
 // STAR STRIKER × 九九チャレンジの連動テスト（ご褒美方式）
 // - ゲームオーバーではロックされず、2つの選択肢が出る
 // - 「そのまま もういちど」で即再開できる（逃げ道）
-// - 「九九チャレンジ」で10問解くとパワーアップがチャージされ、次の1ランで消費される
+// - 「九九チャレンジ」で9問解くとパワーアップがチャージされ、次の1ランで消費される
 // - 難易度スケーリング（ボス撃破ごとに敵が強く・多く・アイテム増）
 const { test, expect } = require("@playwright/test");
 
@@ -38,7 +38,7 @@ test("ゲームオーバー: ロックされず、そのまま もういちど �
   await page.waitForFunction(() => gameState === "PLAYING");
 });
 
-test("九九チャレンジ: 10問クリアでパワーアップがチャージされ、1ランだけ消費される", async ({ page }) => {
+test("九九チャレンジ: 9問クリアでパワーアップがチャージされ、1ランだけ消費される", async ({ page }) => {
   await toGameOver(page);
   // Aボタン（九九チャレンジ、中心 y=429/640）で九九チャレンジへ
   await canvasClick(page, 0.5, 429 / 640);
@@ -56,16 +56,16 @@ test("九九チャレンジ: 10問クリアでパワーアップがチャージ�
   await expect(page.locator("#statTimeBox")).toBeHidden();
   await expect(page.locator("#chargeRow")).toBeVisible();
   await expect(page.locator("#qDan")).toHaveText("1のだん");
-  await expect(page.locator("#statQ")).toHaveText("1 / 10");
+  await expect(page.locator("#statQ")).toHaveText("1 / 9");
 
-  // 1問正解でチャージが1つ貯まる（チャージは全10個）
+  // 1問正解でチャージが1つ貯まる（チャージは全9個）
   await answerOne(page);
   await expect(page.locator(".charge-bolt.lit")).toHaveCount(1);
-  await expect(page.locator(".charge-bolt")).toHaveCount(10);
+  await expect(page.locator(".charge-bolt")).toHaveCount(9);
   await expect(page.locator("#chargeLabel")).toHaveText("パワーチャージ中！");
 
-  // 残り9問を解くとチャレンジ結果画面になる
-  for (let i = 0; i < 9; i++) await answerOne(page);
+  // 残り8問を解くとチャレンジ結果画面になる
+  for (let i = 0; i < 8; i++) await answerOne(page);
   await expect(page.locator("#view-result")).toBeVisible();
   await expect(page.locator("#challengeResult")).toBeVisible();
   await expect(page.locator("#normalResult")).toBeHidden();
@@ -73,7 +73,7 @@ test("九九チャレンジ: 10問クリアでパワーアップがチャージ�
   // パワーアップフラグが貯まり、裏で計ったタイムがベスト記録にも反映される
   // （チャレンジは じゅんばん出題なので、記録は jun キーに入る）
   expect(await page.evaluate(() => localStorage.getItem("starStrikerPowerUp"))).toBe("1");
-  const best = await page.evaluate(() => localStorage.getItem("kuku-best-jun-1-10"));
+  const best = await page.evaluate(() => localStorage.getItem("kuku-best-jun-1-9"));
   expect(parseFloat(best)).toBeGreaterThan(0);
   await expect(page.locator("#challengeRecordNote")).toBeVisible();
   await expect(page.locator("#challengeRecordNote")).toContainText("ベストきろくも こうしん");
@@ -119,7 +119,7 @@ test("九九チャレンジ: 10問クリアでパワーアップがチャージ�
   await expect(page).toHaveURL(/\/kuku\/\?challenge=star-striker&t=\d+$/);
   await page.click("#startBtn");
   await expect(page.locator("#qDan")).toHaveText("2のだん");
-  await expect(page.locator("#statQ")).toHaveText("1 / 10");
+  await expect(page.locator("#statQ")).toHaveText("1 / 9");
 });
 
 test("チャージ済みフラグ: タイトルでは消費されず、開始で消費される", async ({ page }) => {
@@ -196,5 +196,5 @@ test("通常の九九は従来どおり（タイマーあり・チャージな�
   await expect(page.locator("#view-game")).toBeVisible();
   await expect(page.locator("#statTimeBox")).toBeVisible();
   await expect(page.locator("#chargeRow")).toBeHidden();
-  await expect(page.locator("#statQ")).toHaveText("1 / 10");
+  await expect(page.locator("#statQ")).toHaveText("1 / 9");
 });

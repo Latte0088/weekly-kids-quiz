@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
 // 九九の「おすすめ」ボタンと「記録クリア」ボタンの検証。
-// おすすめ = 記録が無い組み合わせ（段×10もん）を優先し、
+// おすすめ = 記録が無い組み合わせ（段×9もん）を優先し、
 // 全部に記録がある場合は1問あたりのベストタイムが最遅の組み合わせ。
 // 20もんはおすすめの候補に入らない（自分で選んだときだけ遊ぶ）。
 
@@ -9,7 +9,7 @@ function seedBests(page, overrides, skip) {
   return page.addInitScript(
     ([ov, sk]) => {
       for (let d = 0; d <= 9; d++) {
-        for (const c of [10, 20]) {
+        for (const c of [9, 20]) {
           const key = `kuku-best-${d}-${c}`;
           if (sk.includes(key)) continue;
           localStorage.setItem(key, ov[key] || "20.0");
@@ -20,18 +20,18 @@ function seedBests(page, overrides, skip) {
   );
 }
 
-test("おすすめ: 記録が無いときは1のだん・10もんを勧めて、押すと始まる", async ({ page }) => {
+test("おすすめ: 記録が無いときは1のだん・9もんを勧めて、押すと始まる", async ({ page }) => {
   await page.goto("/kuku/");
   await expect(page.locator("#osusumeBtn")).toContainText("1のだん");
-  await expect(page.locator("#osusumeBtn")).toContainText("10もん");
+  await expect(page.locator("#osusumeBtn")).toContainText("9もん");
   await page.click("#osusumeBtn");
   await expect(page.locator("#view-game")).toBeVisible();
   await expect(page.locator("#qDan")).toHaveText("1のだん");
-  await expect(page.locator("#statQ")).toHaveText("1 / 10");
+  await expect(page.locator("#statQ")).toHaveText("1 / 9");
 });
 
 test("おすすめ: 記録が無い組み合わせが残っていればそれを勧める", async ({ page }) => {
-  await seedBests(page, {}, ["kuku-best-5-10"]);
+  await seedBests(page, {}, ["kuku-best-5-9"]);
   await page.goto("/kuku/");
   await expect(page.locator("#osusumeBtn")).toContainText("5のだん");
   await page.click("#osusumeBtn");
@@ -39,38 +39,38 @@ test("おすすめ: 記録が無い組み合わせが残っていればそれを
 });
 
 test("おすすめ: 全部に記録があるときは1問あたり最遅の組み合わせを勧める", async ({ page }) => {
-  // 3のだん・10もん = 50秒（5.0秒/問）が最遅。7のだん・20もん = 90秒（4.5秒/問）は
+  // 3のだん・9もん = 50秒（5.0秒/問）が最遅。7のだん・20もん = 90秒（4.5秒/問）は
   // 合計では長いが1問あたりでは速いので、選ばれないことを確認する。
-  await seedBests(page, { "kuku-best-3-10": "50.0", "kuku-best-7-20": "90.0" }, []);
+  await seedBests(page, { "kuku-best-3-9": "50.0", "kuku-best-7-20": "90.0" }, []);
   await page.goto("/kuku/");
   await expect(page.locator("#osusumeBtn")).toContainText("3のだん");
-  await expect(page.locator("#osusumeBtn")).toContainText("10もん");
+  await expect(page.locator("#osusumeBtn")).toContainText("9もん");
   await page.click("#osusumeBtn");
   await expect(page.locator("#qDan")).toHaveText("3のだん");
-  await expect(page.locator("#statQ")).toHaveText("1 / 10");
+  await expect(page.locator("#statQ")).toHaveText("1 / 9");
 });
 
-test("おすすめ: 20もんは候補に入らない（未記録の20もんや最遅の20もんがあっても10もんを勧める）", async ({ page }) => {
-  // 10もんは全部に記録あり。最遅は 2のだん・10もん = 40秒（4.0秒/問）。
+test("おすすめ: 20もんは候補に入らない（未記録の20もんや最遅の20もんがあっても9もんを勧める）", async ({ page }) => {
+  // 9もんは全部に記録あり。最遅は 2のだん・9もん = 40秒（4.0秒/問）。
   // 20もん側には「未記録（9のだん・0のだん）」と「1問あたり最遅の 5のだん・20もん = 200秒」を
-  // 用意しても、おすすめは 10もんから選ばれることを確認する。
+  // 用意しても、おすすめは 9もんから選ばれることを確認する。
   await seedBests(
     page,
-    { "kuku-best-2-10": "40.0", "kuku-best-5-20": "200.0" },
+    { "kuku-best-2-9": "40.0", "kuku-best-5-20": "200.0" },
     ["kuku-best-9-20", "kuku-best-0-20"]
   );
   await page.goto("/kuku/");
   await expect(page.locator("#osusumeBtn")).toContainText("2のだん");
-  await expect(page.locator("#osusumeBtn")).toContainText("10もん");
+  await expect(page.locator("#osusumeBtn")).toContainText("9もん");
   await expect(page.locator("#osusumeBtn")).not.toContainText("20もん");
   await page.click("#osusumeBtn");
   await expect(page.locator("#qDan")).toHaveText("2のだん");
-  await expect(page.locator("#statQ")).toHaveText("1 / 10");
+  await expect(page.locator("#statQ")).toHaveText("1 / 9");
 });
 
 test("記録クリア: いいえでは消えず、はいで全ベスト記録だけが消える", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("kuku-best-0-10", "33.3");
+    localStorage.setItem("kuku-best-0-9", "33.3");
     localStorage.setItem("kuku-best-4-20", "80.0");
     localStorage.setItem("starStrikerBest", "500");
   });
