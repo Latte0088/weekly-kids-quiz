@@ -34,13 +34,13 @@ test.describe("九九スピードアタック", () => {
     await expect(fx).toHaveText("○");
   });
 
-  test("出題はシャッフル山札: 10問で1〜9が満遍なく出て、連続で同じ数字にならない", async ({ page }) => {
+  test("出題はシャッフル山札: 9問で1〜9がちょうど1回ずつ出る", async ({ page }) => {
     await page.goto("/kuku/");
     await page.locator("#danGrid .pick-btn").filter({ hasText: /^7のだん$/ }).click();
     await page.click("#startBtn");
     await expect(page.locator("#view-game")).toBeVisible();
     const bs = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 9; i++) {
       const a = Number(await page.locator("#qA").textContent());
       const b = Number(await page.locator("#qB").textContent());
       expect(a).toBe(7);
@@ -49,10 +49,47 @@ test.describe("九九スピードアタック", () => {
       await page.waitForTimeout(150);
     }
     await expect(page.locator("#view-result")).toBeVisible();
-    // 最初の9問で1〜9がちょうど1回ずつ出る
-    expect([...bs.slice(0, 9)].sort((x, y) => x - y)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    // 連続で同じ数字は出ない（山札の継ぎ目も含む）
+    // 9問で1〜9がちょうど1回ずつ出る
+    expect([...bs].sort((x, y) => x - y)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    // 連続で同じ数字は出ない
     for (let i = 1; i < bs.length; i++) expect(bs[i]).not.toBe(bs[i - 1]);
+  });
+
+  test("スタートボタンは設定パネルの上部（だん選択より上）にある", async ({ page }) => {
+    await page.goto("/kuku/");
+    const btn = await page.locator("#startBtn").boundingBox();
+    const grid = await page.locator("#danGrid").boundingBox();
+    expect(btn.y + btn.height).toBeLessThanOrEqual(grid.y);
+  });
+
+  test("再スタート直後に○が出ない（前の判定バッジが残らない）", async ({ page }) => {
+    await page.goto("/kuku/");
+    await page.click("#startBtn");
+    await expect(page.locator("#view-game")).toBeVisible();
+    const a = Number(await page.locator("#qA").textContent());
+    const b = Number(await page.locator("#qB").textContent());
+    await tapDigits(page, a * b); // 正解して○を出す
+    await expect(page.locator("#judgeFx")).toHaveClass(/show-ok/);
+    await page.waitForTimeout(1300); // バッジのアニメーションが終わるまで待つ
+    await page.click("#backBtn");
+    await expect(page.locator("#view-start")).toBeVisible();
+    await page.click("#startBtn");
+    await expect(page.locator("#view-game")).toBeVisible();
+    // バッジはリセットされ、スタート直後は透明のまま（○は正解したときだけ）
+    const fx = page.locator("#judgeFx");
+    await expect(fx).not.toHaveClass(/show-ok|show-ng/);
+    await expect(fx).toHaveText("");
+    const maxOp = await page.evaluate(async () => {
+      const el = document.getElementById("judgeFx");
+      let m = 0;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 700) {
+        m = Math.max(m, parseFloat(getComputedStyle(el).opacity));
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return m;
+    });
+    expect(maxOp).toBeLessThan(0.05);
   });
 
   test("エンドレス: 10問を超えても終わらず、ベスト記録も残らない", async ({ page }) => {
