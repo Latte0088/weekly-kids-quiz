@@ -9,7 +9,7 @@
   html, body { height: 100%; }
   body {
     font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-    height: 100dvh; overflow: hidden; user-select: none; -webkit-user-select: none;
+    height: 100vh; height: 100dvh; overflow: hidden; user-select: none; -webkit-user-select: none;
     touch-action: none; background: #fff7e6; color: #4a3728;
   }
   .view { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -104,11 +104,11 @@
   .mogu-text { font-size: 2rem; font-weight: 800; color: #e2603f; }
   .celebrate .big-btn { background: #4db6ff; font-size: 1.3rem; padding: 8px 30px; margin-top: 8px; }
   .confetti { position: absolute; top: -20px; width: 11px; height: 15px; border-radius: 3px; z-index: 61; pointer-events: none; animation: conf-fall linear forwards; }
-  @keyframes conf-fall { to { transform: translateY(108dvh) rotate(680deg); } }
+  @keyframes conf-fall { to { transform: translateY(108vh) rotate(680deg); transform: translateY(108dvh) rotate(680deg); } }
 
   /* ---------- どうぶつ かくれんぼ ---------- */
   #view-animal { background: linear-gradient(180deg, #d8f7d8, #f4ffe9); padding: 84px 14px 14px; align-items: center; }
-  .scene { position: relative; width: min(94vw, 460px); height: min(46dvh, 320px); margin-top: 4px; }
+  .scene { position: relative; width: min(94vw, 460px); height: min(46vh, 320px); height: min(46dvh, 320px); margin-top: 4px; }
   .peek { position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%); width: 46%; z-index: 1; }
   .peek svg { width: 100%; height: auto; display: block; }
   .bush-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 2; display: flex; }
@@ -182,10 +182,10 @@
   }
   /* 極端に背が低い画面では弁当箱自体も高さに合わせて縮める */
   @media (max-height: 560px) {
-    #view-bento .bento-wrap { width: min(92vw, 340px, 54dvh); }
+    #view-bento .bento-wrap { width: min(92vw, 340px, 54vh); width: min(92vw, 340px, 54dvh); }
   }
   @media (max-height: 480px) {
-    #view-bento .bento-wrap { width: min(92vw, 300px, 46dvh); }
+    #view-bento .bento-wrap { width: min(92vw, 300px, 46vh); width: min(92vw, 300px, 46dvh); }
     #view-bento .food-tray { gap: 4px; }
     #view-bento #doneBtn { min-height: 48px; }
   }
