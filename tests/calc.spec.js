@@ -207,7 +207,7 @@ test.describe("たしざん・ひきざんスピードアタック", () => {
 
   test("記録クリアは calc の記録だけを消し、九九の記録は消えない", async ({ page }) => {
     await page.goto("/calc/");
-    await page.evaluate(() => localStorage.setItem("kuku-best-1-10", "12.3"));
+    await page.evaluate(() => localStorage.setItem("kuku-best-1-9", "12.3"));
     await page.click("#startBtn");
     for (let i = 0; i < 10; i++) {
       const q = await readQuestion(page);
@@ -222,7 +222,7 @@ test.describe("たしざん・ひきざんスピードアタック", () => {
     await expect(page.locator("#clearDone")).toBeVisible();
     const state = await page.evaluate(() => ({
       calc: Object.keys(localStorage).filter((k) => k.startsWith("calc-best-")),
-      kuku: localStorage.getItem("kuku-best-1-10"),
+      kuku: localStorage.getItem("kuku-best-1-9"),
     }));
     expect(state.calc).toEqual([]);
     expect(state.kuku).toBe("12.3");
