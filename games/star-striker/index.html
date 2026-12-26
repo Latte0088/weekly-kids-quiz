@@ -330,6 +330,56 @@ function goToKukuChallenge() {
   location.href = '../../kuku/?challenge=star-striker&t=' + Date.now();
 }
 
+// スタート画面の2つのモードボタン
+// - つうじょうモード: そのままシューティング開始（従来どおり）
+// - チャレンジモード: 負けたときと同じ九九チャレンジ（9問）を
+//   ゲーム開始時点から挑戦でき、クリアするとパワーアップ
+//   （シールド＋3WAY＋マグネット）がチャージされ、その状態で出撃できる
+function titleNormalBtnRect() { return { x: 50, y: 387, w: 260, h: 56 }; }
+function titleChallengeBtnRect() { return { x: 30, y: 457, w: 300, h: 64 }; }
+
+function drawTitleModeButtons() {
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // 通常モード（チャージ済みのときはパワーアップ出撃ボタンになる）
+  const n = titleNormalBtnRect();
+  const nGrad = ctx.createLinearGradient(n.x, n.y, n.x + n.w, n.y + n.h);
+  nGrad.addColorStop(0, '#0088ff');
+  nGrad.addColorStop(1, '#00ddaa');
+  ctx.fillStyle = nGrad;
+  ctx.beginPath();
+  ctx.roundRect(n.x, n.y, n.w, n.h, 28);
+  ctx.fill();
+  ctx.fillStyle = '#040812';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(hasChargedPowerUp() ? '⚡ パワーアップ スタート！' : '▶ つうじょうモード',
+               n.x + n.w / 2, n.y + n.h / 2 + 1);
+
+  // チャレンジモード（九九スタート）
+  const c = titleChallengeBtnRect();
+  const pulseScale = 1 + Math.sin(frameCount * 0.1) * 0.02;
+  ctx.save();
+  ctx.translate(c.x + c.w / 2, c.y + c.h / 2);
+  ctx.scale(pulseScale, pulseScale);
+  const cGrad = ctx.createLinearGradient(-c.w / 2, -c.h / 2, c.w / 2, c.h / 2);
+  cGrad.addColorStop(0, '#ff8a1e');
+  cGrad.addColorStop(1, '#ffd21f');
+  ctx.fillStyle = cGrad;
+  ctx.beginPath();
+  ctx.roundRect(-c.w / 2, -c.h / 2, c.w, c.h, 32);
+  ctx.fill();
+  ctx.fillStyle = '#241300';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('✖️ チャレンジモード', 0, -13);
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('九九を 9もん といて パワーアップ！', 0, 14);
+  ctx.restore();
+
+  ctx.restore();
+}
+
 // ゲームオーバー画面の2つのボタン
 function challengeBtnRect() { return { x: 30, y: 392, w: 300, h: 74 }; }
 function retryBtnRect() { return { x: 60, y: 482, w: 240, h: 46 }; }
@@ -481,7 +531,9 @@ function handleStart(x, y) {
   }
 
   if (gameState === 'TITLE') {
-    startGame(x, y);
+    // スタート画面の2つのボタンから選ぶ
+    if (isInsideRect(x, y, titleNormalBtnRect())) { startGame(x, y); return; }
+    if (isInsideRect(x, y, titleChallengeBtnRect())) { goToKukuChallenge(); return; }
     return;
   }
 
@@ -1130,33 +1182,14 @@ function update() {
       ctx.font = 'bold 15px sans-serif';
       ctx.fillText('⚡ パワーアップ じゅんびOK！', canvas.width / 2, 368);
     }
-    {
-      const pulseScale = 1 + Math.sin(frameCount * 0.1) * 0.03;
-      ctx.save();
-      ctx.translate(canvas.width / 2, 415);
-      ctx.scale(pulseScale, pulseScale);
-
-      const btnGrad = ctx.createLinearGradient(-110, -24, 110, 24);
-      btnGrad.addColorStop(0, '#0088ff');
-      btnGrad.addColorStop(1, '#00ddaa');
-      ctx.fillStyle = btnGrad;
-      ctx.beginPath();
-      ctx.roundRect(-110, -24, 220, 48, 24);
-      ctx.fill();
-
-      ctx.fillStyle = '#040812';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('TAP TO START', 0, 1);
-      ctx.restore();
-    }
+    drawTitleModeButtons();
 
     ctx.fillStyle = '#99b0cc';
     ctx.font = '13px sans-serif';
-    ctx.fillText('ドラッグで移動 ／ タッチ中オートショット', canvas.width / 2, 490);
+    ctx.fillText('ドラッグで移動 ／ タッチ中オートショット', canvas.width / 2, 552);
     ctx.fillStyle = '#668099';
     ctx.font = '12px sans-serif';
-    ctx.fillText('[P] 3WAY強化   [S] シールド防御', canvas.width / 2, 515);
+    ctx.fillText('[P] 3WAY強化   [S] シールド防御', canvas.width / 2, 576);
 
     ctx.restore();
     drawMuteButton();
