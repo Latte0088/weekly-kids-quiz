@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>まるばつゲーム | こどもの あそびば</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #07090f;
+    color: #e8f2ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    font-family: "M PLUS Rounded 1c", sans-serif;
+  }
+  .site-bar {
+    width: 100%;
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: #0b1120;
+    border-bottom: 1px solid #2a3550;
+  }
+  .site-bar a {
+    color: #a9c6e8;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    border: 2px solid #33496e;
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    touch-action: manipulation;
+  }
+  .site-bar .ttl {
+    color: #5f7ca3;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  #soundBtn {
+    background: #0b1120;
+    color: #a9c6e8;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    border: 2px solid #33496e;
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  main {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px 16px;
+    gap: 12px;
+    min-height: 0;
+  }
+  h1 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-shadow: 0 0 18px rgba(56, 225, 255, 0.55);
+  }
+  h1 .o { color: #38e1ff; }
+  h1 .x { color: #ff5da2; }
+  .panel {
+    width: 100%;
+    background: #0b1120;
+    border: 1px solid #2a3550;
+    border-radius: 18px;
+    box-shadow: 0 0 30px rgba(0, 150, 255, 0.12);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .group-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: #a9c6e8;
+    margin-bottom: 6px;
+  }
+  .opts { display: flex; gap: 8px; }
+  .opt {
+    flex: 1 1 0;
+    background: #101a30;
+    color: #cfe4ff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    border: 2px solid #33496e;
+    border-radius: 14px;
+    padding: 12px 4px;
+    min-height: 52px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .opt.sel {
+    background: #123a5e;
+    border-color: #38e1ff;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(56, 225, 255, 0.45);
+  }
+  .big-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #1d7fd1, #1463a8);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    border: 2px solid #38e1ff;
+    border-radius: 16px;
+    padding: 14px 4px;
+    min-height: 60px;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 0 18px rgba(56, 225, 255, 0.35);
+  }
+  .sub-btn {
+    flex: 1 1 0;
+    background: #101a30;
+    color: #cfe4ff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    border: 2px solid #33496e;
+    border-radius: 14px;
+    padding: 12px 4px;
+    min-height: 54px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #score {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffe27a;
+    text-shadow: 0 0 12px rgba(255, 210, 60, 0.4);
+    text-align: center;
+  }
+  #turn {
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    min-height: 32px;
+  }
+  #turn .o { color: #38e1ff; }
+  #turn .x { color: #ff5da2; }
+  #board {
+    width: min(92vw, 400px);
+    width: min(92vw, 400px, 52vh);
+    width: min(92vw, 400px, 52dvh);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .cell {
+    background: #0b1120;
+    border: 2px solid #33496e;
+    border-radius: 18px;
+    font-family: inherit;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .cell.o { color: #38e1ff; text-shadow: 0 0 16px rgba(56, 225, 255, 0.8); }
+  .cell.x { color: #ff5da2; text-shadow: 0 0 16px rgba(255, 93, 162, 0.8); }
+  .cell.win {
+    background: #3a2f07;
+    border-color: #ffd23c;
+    box-shadow: 0 0 22px rgba(255, 210, 60, 0.75);
+  }
+  #result {
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    min-height: 38px;
+    color: #ffe27a;
+    text-shadow: 0 0 16px rgba(255, 210, 60, 0.55);
+  }
+  .btn-row { display: flex; gap: 10px; width: 100%; max-width: 400px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<nav class="site-bar">
+  <a href="../">← ゲームへ もどる</a>
+  <span class="ttl">まるばつ</span>
+  <button id="soundBtn" type="button" aria-pressed="true">🔊 おと</button>
+</nav>
+
+<main>
+  <!-- タイトル画面（設定） -->
+  <section id="titleScreen" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+    <h1><span class="o">◯</span>まるばつ<span class="x">✕</span></h1>
+    <div class="panel">
+      <div>
+        <div class="group-label">だれと あそぶ？</div>
+        <div class="opts" id="modeOpts">
+          <button type="button" class="opt" data-mode="pvp">👬 ふたりで</button>
+          <button type="button" class="opt sel" data-mode="cpu">🤖 コンピューターと</button>
+        </div>
+      </div>
+      <div id="levelGroup">
+        <div class="group-label">コンピューターの つよさ</div>
+        <div class="opts" id="levelOpts">
+          <button type="button" class="opt" data-level="easy">よわい</button>
+          <button type="button" class="opt sel" data-level="normal">ふつう</button>
+          <button type="button" class="opt" data-level="hard">つよい</button>
+        </div>
+      </div>
+      <div>
+        <div class="group-label" id="firstLabel">あなたは どっち？</div>
+        <div class="opts" id="firstOpts">
+          <button type="button" class="opt sel" data-first="O">◯（さき）</button>
+          <button type="button" class="opt" data-first="X">✕（あと）</button>
+          <button type="button" class="opt" data-first="random">ランダム</button>
+        </div>
+      </div>
+      <button type="button" class="big-btn" id="startBtn">▶ スタート</button>
+    </div>
+  </section>
+
+  <!-- 対戦画面 -->
+  <section id="gameScreen" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
+    <div id="score"></div>
+    <div id="turn"></div>
+    <div id="board"></div>
+    <div id="result"></div>
+    <div class="btn-row">
+      <button type="button" class="big-btn hidden" id="rematchBtn" style="flex:1 1 0;">もういっかい</button>
+      <button type="button" class="sub-btn" id="backBtn">タイトルにもどる</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ==========================================
+  // 定数・純粋ロジック（テストからも使う）
+  // ==========================================
+  var LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],   // よこ
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],   // たて
+    [0, 4, 8], [2, 4, 6]               // ななめ
+  ];
+
+  function other(mark) { return mark === 'O' ? 'X' : 'O'; }
+
+  // 勝者がいれば {mark, line}、引き分けなら {draw:true}、続行中は null
+  function winnerOf(board) {
+    for (var i = 0; i < LINES.length; i++) {
+      var a = LINES[i][0], b = LINES[i][1], c = LINES[i][2];
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        return { mark: board[a], line: LINES[i].slice() };
+      }
+    }
+    for (var j = 0; j < 9; j++) {
+      if (!board[j]) return null;
+    }
+    return { draw: true };
+  }
+
+  function emptyCells(board) {
+    var cells = [];
+    for (var i = 0; i < 9; i++) {
+      if (!board[i]) cells.push(i);
+    }
+    return cells;
+  }
+
+  function pickRandom(cells, rand) {
+    return cells[Math.floor(rand() * cells.length)];
+  }
+
+  // mark が置けば勝てるマス（リーチ）を返す。なければ -1
+  function winningCell(board, mark) {
+    for (var i = 0; i < LINES.length; i++) {
+      var line = LINES[i];
+      var mine = 0, empty = -1;
+      for (var k = 0; k < 3; k++) {
+        if (board[line[k]] === mark) mine++;
+        else if (!board[line[k]]) empty = line[k];
+      }
+      if (mine === 2 && empty >= 0) return empty;
+    }
+    return -1;
+  }
+
+  // ミニマックス：cpuMark から見た評価（勝ち 10-手数 / 負け 手数-10 / 引分 0）
+  function minimax(board, turnMark, cpuMark, depth) {
+    var w = winnerOf(board);
+    if (w) {
+      if (w.draw) return 0;
+      return w.mark === cpuMark ? 10 - depth : depth - 10;
+    }
+    var cells = emptyCells(board);
+    var i, score;
+    if (turnMark === cpuMark) {
+      var best = -Infinity;
+      for (i = 0; i < cells.length; i++) {
+        board[cells[i]] = turnMark;
+        score = minimax(board, other(turnMark), cpuMark, depth + 1);
+        board[cells[i]] = null;
+        if (score > best) best = score;
+      }
+      return best;
+    }
+    var worst = Infinity;
+    for (i = 0; i < cells.length; i++) {
+      board[cells[i]] = turnMark;
+      score = minimax(board, other(turnMark), cpuMark, depth + 1);
+      board[cells[i]] = null;
+      if (score < worst) worst = score;
+    }
+    return worst;
+  }
+
+  // コンピューターの手を決める。level: easy / normal / hard
+  function chooseCpuMove(board, cpuMark, level, rand) {
+    rand = rand || Math.random;
+    var cells = emptyCells(board);
+    if (cells.length === 0) return -1;
+
+    if (level === 'easy') {
+      return pickRandom(cells, rand);
+    }
+
+    if (level === 'normal') {
+      var win = winningCell(board, cpuMark);
+      if (win >= 0) return win;
+      var block = winningCell(board, other(cpuMark));
+      if (block >= 0) return block;
+      // 中央・角を優先してランダム
+      var preferred = [];
+      var order = [4, 0, 2, 6, 8];
+      for (var i = 0; i < order.length; i++) {
+        if (!board[order[i]]) preferred.push(order[i]);
+      }
+      if (preferred.length > 0) return pickRandom(preferred, rand);
+      return pickRandom(cells, rand);
+    }
+
+    // hard: ミニマックス。同点の手はランダムに選んで変化を付ける
+    var bestScore = -Infinity;
+    var bestCells = [];
+    for (var j = 0; j < cells.length; j++) {
+      board[cells[j]] = cpuMark;
+      var s = minimax(board, other(cpuMark), cpuMark, 1);
+      board[cells[j]] = null;
+      if (s > bestScore) {
+        bestScore = s;
+        bestCells = [cells[j]];
+      } else if (s === bestScore) {
+        bestCells.push(cells[j]);
+      }
+    }
+    return pickRandom(bestCells, rand);
+  }
+
+  // ==========================================
+  // 音（Web Audio API）
+  // ==========================================
+  var SOUND_KEY = 'marubatsu-sound';
+  var soundOn = true;
+  try {
+    soundOn = window.localStorage.getItem(SOUND_KEY) !== 'off';
+  } catch (e) { /* 保存できない環境では既定のまま */ }
+
+  var audioCtx = null;
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function beep(freq, dur, delay, type) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playPlace(mark) { beep(mark === 'O' ? 660 : 440, 0.12, 0, 'triangle'); }
+  function playWin() { beep(523, 0.15, 0); beep(659, 0.15, 0.12); beep(784, 0.25, 0.24); }
+  function playLose() { beep(392, 0.18, 0); beep(330, 0.18, 0.16); beep(262, 0.3, 0.32); }
+  function playDraw() { beep(440, 0.15, 0); beep(440, 0.2, 0.18); }
+
+  // ==========================================
+  // 状態
+  // ==========================================
+  var settings = { mode: 'cpu', level: 'normal', first: 'O' };
+  var state = {
+    screen: 'title',        // title / game
+    board: [null, null, null, null, null, null, null, null, null],
+    turnMark: 'O',
+    playerMark: 'O',        // CPU戦でプレイヤーの記号
+    starterMark: 'O',       // この対戦で先攻の記号
+    over: false,
+    locked: false,          // CPU思考中ロック
+    score: { p1: 0, p2: 0, draw: 0 }
+  };
+  var cpuTimer = null;
+
+  function clearCpuTimer() {
+    if (cpuTimer !== null) {
+      clearTimeout(cpuTimer);
+      cpuTimer = null;
+    }
+    state.locked = false;
+  }
+
+  // ==========================================
+  // DOM
+  // ==========================================
+  function $(id) { return document.getElementById(id); }
+  var titleScreen = $('titleScreen');
+  var gameScreen = $('gameScreen');
+  var boardEl = $('board');
+  var scoreEl = $('score');
+  var turnEl = $('turn');
+  var resultEl = $('result');
+  var rematchBtn = $('rematchBtn');
+  var soundBtn = $('soundBtn');
+  var cellEls = [];
+
+  for (var i = 0; i < 9; i++) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cell';
+    btn.setAttribute('data-cell', String(i));
+    btn.setAttribute('aria-label', 'マス ' + (i + 1));
+    (function (idx) {
+      btn.addEventListener('click', function () { onCellTap(idx); });
+    })(i);
+    boardEl.appendChild(btn);
+    cellEls.push(btn);
+  }
+
+  function markHtml(mark) {
+    return '<span class="' + (mark === 'O' ? 'o' : 'x') + '">' +
+      (mark === 'O' ? '◯' : '✕') + '</span>';
+  }
+
+  // 記号→プレイヤー名
+  function nameOf(mark) {
+    if (settings.mode === 'cpu') {
+      return mark === state.playerMark ? 'あなた' : 'コンピューター';
+    }
+    return mark === 'O' ? '1P' : '2P';
+  }
+
+  function renderScore() {
+    if (settings.mode === 'cpu') {
+      scoreEl.textContent = 'あなた ' + state.score.p1 +
+        ' ／ コンピューター ' + state.score.p2 +
+        ' ／ ひきわけ ' + state.score.draw;
+    } else {
+      scoreEl.textContent = '1P ' + state.score.p1 +
+        ' ／ 2P ' + state.score.p2 +
+        ' ／ ひきわけ ' + state.score.draw;
+    }
+  }
+
+  function render(winLine) {
+    for (var i = 0; i < 9; i++) {
+      var mark = state.board[i];
+      var el = cellEls[i];
+      el.textContent = mark ? (mark === 'O' ? '◯' : '✕') : '';
+      el.className = 'cell' + (mark ? ' ' + (mark === 'O' ? 'o' : 'x') : '') +
+        (winLine && winLine.indexOf(i) >= 0 ? ' win' : '');
+    }
+    renderScore();
+    if (!state.over) {
+      if (settings.mode === 'cpu' && state.turnMark !== state.playerMark) {
+        turnEl.innerHTML = '🤖 コンピューターが かんがえちゅう…';
+      } else {
+        turnEl.innerHTML = markHtml(state.turnMark) + ' ' + nameOf(state.turnMark) + 'の ばん';
+      }
+    }
+  }
+
+  // ==========================================
+  // ゲーム進行
+  // ==========================================
+  function isCpuTurn() {
+    return settings.mode === 'cpu' && state.turnMark !== state.playerMark;
+  }
+
+  function startMatch(starterMark) {
+    clearCpuTimer();
+    state.board = [null, null, null, null, null, null, null, null, null];
+    state.starterMark = starterMark;
+    state.turnMark = starterMark;
+    state.over = false;
+    resultEl.textContent = '';
+    rematchBtn.className = 'big-btn hidden';
+    render(null);
+    maybeCpuMove();
+  }
+
+  function firstMatchStarter() {
+    if (settings.mode === 'cpu') {
+      if (settings.first === 'random') {
+        state.playerMark = Math.random() < 0.5 ? 'O' : 'X';
+      } else {
+        state.playerMark = settings.first;
+      }
+      return state.playerMark === 'O' ? 'O' : 'X'; // ◯が先攻
+    }
+    // ふたり戦：1P=◯、2P=✕。選択は「どっちの記号が先か」
+    if (settings.first === 'random') {
+      return Math.random() < 0.5 ? 'O' : 'X';
+    }
+    return settings.first;
+  }
+
+  function rematchStarter() {
+    if (settings.first === 'random') {
+      return firstMatchStarter(); // 再抽選
+    }
+    if (settings.mode === 'cpu') {
+      state.playerMark = other(state.playerMark);
+      return state.playerMark === 'O' ? 'O' : 'X';
+    }
+    return other(state.starterMark);
+  }
+
+  function place(idx, mark) {
+    state.board[idx] = mark;
+    playPlace(mark);
+    var w = winnerOf(state.board);
+    if (w) {
+      finish(w);
+      return;
+    }
+    state.turnMark = other(mark);
+    render(null);
+    maybeCpuMove();
+  }
+
+  function finish(w) {
+    state.over = true;
+    clearCpuTimer();
+    if (w.draw) {
+      state.score.draw++;
+      resultEl.textContent = '🤝 ひきわけ！';
+      turnEl.textContent = '';
+      playDraw();
+      render(null);
+    } else {
+      var winnerIsP1 = settings.mode === 'cpu'
+        ? w.mark === state.playerMark
+        : w.mark === 'O';
+      if (winnerIsP1) state.score.p1++; else state.score.p2++;
+      resultEl.textContent = '🎉 ' + nameOf(w.mark) + 'の かち！';
+      turnEl.textContent = '';
+      if (settings.mode === 'cpu' && !winnerIsP1) playLose(); else playWin();
+      render(w.line);
+    }
+    rematchBtn.className = 'big-btn';
+  }
+
+  function maybeCpuMove() {
+    if (state.over || !isCpuTurn()) return;
+    state.locked = true;
+    render(null);
+    cpuTimer = setTimeout(function () {
+      cpuTimer = null;
+      state.locked = false;
+      if (state.screen !== 'game' || state.over || !isCpuTurn()) return;
+      var idx = chooseCpuMove(state.board.slice(), state.turnMark, settings.level);
+      if (idx >= 0) place(idx, state.turnMark);
+    }, 400);
+  }
+
+  function onCellTap(idx) {
+    ensureAudio();
+    if (state.screen !== 'game' || state.over || state.locked) return;
+    if (isCpuTurn()) return;
+    if (state.board[idx]) return;
+    place(idx, state.turnMark);
+  }
+
+  // ==========================================
+  // 画面遷移・設定
+  // ==========================================
+  function showTitle() {
+    clearCpuTimer();
+    state.screen = 'title';
+    state.score = { p1: 0, p2: 0, draw: 0 };
+    titleScreen.className = '';
+    titleScreen.style.display = 'flex';
+    gameScreen.className = 'hidden';
+  }
+
+  function showGame() {
+    state.screen = 'game';
+    titleScreen.className = 'hidden';
+    gameScreen.className = '';
+    gameScreen.style.display = 'flex';
+  }
+
+  function refreshSettingUi() {
+    var i, btns;
+    btns = $('modeOpts').getElementsByTagName('button');
+    for (i = 0; i < btns.length; i++) {
+      btns[i].className = 'opt' + (btns[i].getAttribute('data-mode') === settings.mode ? ' sel' : '');
+    }
+    btns = $('levelOpts').getElementsByTagName('button');
+    for (i = 0; i < btns.length; i++) {
+      btns[i].className = 'opt' + (btns[i].getAttribute('data-level') === settings.level ? ' sel' : '');
+    }
+    btns = $('firstOpts').getElementsByTagName('button');
+    for (i = 0; i < btns.length; i++) {
+      btns[i].className = 'opt' + (btns[i].getAttribute('data-first') === settings.first ? ' sel' : '');
+    }
+    $('levelGroup').style.display = settings.mode === 'cpu' ? '' : 'none';
+    if (settings.mode === 'cpu') {
+      $('firstLabel').textContent = 'あなたは どっち？';
+      btns[0].textContent = '◯（さき）';
+      btns[1].textContent = '✕（あと）';
+    } else {
+      $('firstLabel').textContent = 'どっちが さき？（1Pは◯、2Pは✕）';
+      btns[0].textContent = '◯が さき';
+      btns[1].textContent = '✕が さき';
+    }
+  }
+
+  function bindOpts(id, attr, key) {
+    var btns = $(id).getElementsByTagName('button');
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          ensureAudio();
+          settings[key] = btn.getAttribute(attr);
+          refreshSettingUi();
+        });
+      })(btns[i]);
+    }
+  }
+  bindOpts('modeOpts', 'data-mode', 'mode');
+  bindOpts('levelOpts', 'data-level', 'level');
+  bindOpts('firstOpts', 'data-first', 'first');
+
+  $('startBtn').addEventListener('click', function () {
+    ensureAudio();
+    state.score = { p1: 0, p2: 0, draw: 0 };
+    showGame();
+    startMatch(firstMatchStarter());
+  });
+
+  rematchBtn.addEventListener('click', function () {
+    ensureAudio();
+    startMatch(rematchStarter());
+  });
+
+  $('backBtn').addEventListener('click', function () {
+    showTitle();
+  });
+
+  function renderSoundBtn() {
+    soundBtn.textContent = soundOn ? '🔊 おと' : '🔇 おと';
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  }
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    try {
+      window.localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
+    } catch (e) { /* 保存できない環境では無視 */ }
+    renderSoundBtn();
+    if (soundOn) { ensureAudio(); beep(660, 0.1, 0, 'triangle'); }
+  });
+
+  refreshSettingUi();
+  renderSoundBtn();
+
+  // テスト用フック（表示には影響しない）
+  window.Marubatsu = {
+    LINES: LINES,
+    winnerOf: winnerOf,
+    chooseCpuMove: chooseCpuMove,
+    getState: function () {
+      return {
+        screen: state.screen,
+        board: state.board.slice(),
+        turnMark: state.turnMark,
+        playerMark: state.playerMark,
+        starterMark: state.starterMark,
+        over: state.over,
+        locked: state.locked,
+        score: { p1: state.score.p1, p2: state.score.p2, draw: state.score.draw },
+        settings: { mode: settings.mode, level: settings.level, first: settings.first }
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
