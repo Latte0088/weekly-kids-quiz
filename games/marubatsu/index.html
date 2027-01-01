@@ -80,7 +80,7 @@
     min-height: 0;
   }
   h1 {
-    font-size: 34px;
+    font-size: 30px;
     font-weight: 800;
     letter-spacing: 2px;
     text-shadow: 0 0 18px rgba(56, 225, 255, 0.55);
@@ -96,7 +96,7 @@
     padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
   }
   .group-label {
     font-size: 15px;
@@ -115,7 +115,7 @@
     border: 2px solid #33496e;
     border-radius: 14px;
     padding: 12px 4px;
-    min-height: 52px;
+    min-height: 48px;
     cursor: pointer;
     touch-action: manipulation;
   }
@@ -169,10 +169,23 @@
   }
   #turn .o { color: #38e1ff; }
   #turn .x { color: #ff5da2; }
+  #guide {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffd23c;
+    text-align: center;
+    min-height: 22px;
+  }
+  #ruleHint {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffd23c;
+    margin-top: 6px;
+  }
   #board {
     width: min(92vw, 400px);
-    width: min(92vw, 400px, 52vh);
-    width: min(92vw, 400px, 52dvh);
+    width: min(92vw, 400px, 48vh);
+    width: min(92vw, 400px, 48dvh);
     aspect-ratio: 1 / 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -203,6 +216,29 @@
     border-color: #ffd23c;
     box-shadow: 0 0 22px rgba(255, 210, 60, 0.75);
   }
+  .cell .mark { display: inline-block; }
+  .cell .mark.o { color: #38e1ff; }
+  .cell .mark.x { color: #ff5da2; }
+  .cell .mark.pop { animation: popIn 0.25s ease-out; }
+  .cell .mark.ghost { animation: vanishOut 0.45s ease-in forwards; }
+  @keyframes popIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    70% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes vanishOut {
+    0% { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(0.2) rotate(40deg); opacity: 0; }
+  }
+  /* きえるルール：次に消える記号の予告（自分＝はっきり、相手＝薄く） */
+  .cell.soon-mine { border-style: dashed; border-color: #ffd23c; }
+  .cell.soon-mine .mark { opacity: 0.55; animation: soonPulse 1s ease-in-out infinite; }
+  .cell.soon-other { border-style: dashed; }
+  .cell.soon-other .mark { opacity: 0.35; }
+  @keyframes soonPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.85) rotate(-4deg); }
+  }
   #result {
     font-size: 26px;
     font-weight: 800;
@@ -227,6 +263,14 @@
   <section id="titleScreen" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
     <h1><span class="o">◯</span>まるばつ<span class="x">✕</span></h1>
     <div class="panel">
+      <div>
+        <div class="group-label">ルール</div>
+        <div class="opts" id="ruleOpts">
+          <button type="button" class="opt sel" data-rule="normal">ふつう</button>
+          <button type="button" class="opt" data-rule="infinity">🫥 きえる</button>
+        </div>
+        <div id="ruleHint" style="display:none;">3つまで おけて、4つめを おくと いちばん ふるいのが きえるよ</div>
+      </div>
       <div>
         <div class="group-label">だれと あそぶ？</div>
         <div class="opts" id="modeOpts">
@@ -258,6 +302,7 @@
   <section id="gameScreen" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
     <div id="score"></div>
     <div id="turn"></div>
+    <div id="guide"></div>
     <div id="board"></div>
     <div id="result"></div>
     <div class="btn-row">
@@ -351,8 +396,130 @@
     return worst;
   }
 
+  // 1手進めた盤面と配置順キューを返す（元の状態は変えない）。
+  // きえるルールでは、すでに3個ある状態で置くと最古の記号が消える。
+  // 勝敗判定は必ずこの適用後の盤面で行うこと。
+  function applyMove(board, moves, idx, mark, rule) {
+    var nextBoard = board.slice();
+    var nextMoves = { O: moves.O.slice(), X: moves.X.slice() };
+    var removed = -1;
+    nextBoard[idx] = mark;
+    if (rule === 'infinity' && nextMoves[mark].length === 3) {
+      removed = nextMoves[mark].shift();
+      nextBoard[removed] = null;
+    }
+    nextMoves[mark].push(idx);
+    return { board: nextBoard, moves: nextMoves, removed: removed };
+  }
+
+  // mark が次に置いて勝てるマスの一覧（きえるルールは消えた後の盤面で判定）
+  function infinityWinningCells(board, moves, mark) {
+    var cells = emptyCells(board);
+    var wins = [];
+    for (var i = 0; i < cells.length; i++) {
+      var next = applyMove(board, moves, cells[i], mark, 'infinity');
+      var w = winnerOf(next.board);
+      if (w && !w.draw && w.mark === mark) wins.push(cells[i]);
+    }
+    return wins;
+  }
+
+  // きえるルールの盤面評価（cpuMark から見た点数）
+  function evaluateInfinity(board, cpuMark) {
+    var score = 0;
+    for (var i = 0; i < LINES.length; i++) {
+      var mine = 0, theirs = 0;
+      for (var k = 0; k < 3; k++) {
+        if (board[LINES[i][k]] === cpuMark) mine++;
+        else if (board[LINES[i][k]]) theirs++;
+      }
+      if (mine > 0 && theirs === 0) score += mine === 2 ? 60 : 8;
+      else if (theirs > 0 && mine === 0) score -= theirs === 2 ? 60 : 8;
+    }
+    if (board[4] === cpuMark) score += 5;
+    else if (board[4]) score -= 5;
+    return score;
+  }
+
+  function infinityStateKey(board, moves, turnMark) {
+    var key = turnMark + '|';
+    for (var i = 0; i < 9; i++) key += board[i] || '.';
+    return key + '|' + moves.O.join(',') + '|' + moves.X.join(',');
+  }
+
+  // 深さ制限つきミニマックス（配置順キュー込み、経路内の同一局面は引き分け扱い）
+  function minimaxInfinity(board, moves, turnMark, cpuMark, depth, seen) {
+    var w = winnerOf(board);
+    if (w && !w.draw) {
+      return w.mark === cpuMark ? 1000 - depth : depth - 1000;
+    }
+    if (depth >= 6) return evaluateInfinity(board, cpuMark);
+    var key = infinityStateKey(board, moves, turnMark);
+    if (seen[key]) return 0;
+    seen[key] = true;
+    var cells = emptyCells(board);
+    var i, score;
+    if (turnMark === cpuMark) {
+      var best = -Infinity;
+      for (i = 0; i < cells.length; i++) {
+        var next = applyMove(board, moves, cells[i], turnMark, 'infinity');
+        score = minimaxInfinity(next.board, next.moves, other(turnMark), cpuMark, depth + 1, seen);
+        if (score > best) best = score;
+      }
+      delete seen[key];
+      return best;
+    }
+    var worst = Infinity;
+    for (i = 0; i < cells.length; i++) {
+      var next2 = applyMove(board, moves, cells[i], turnMark, 'infinity');
+      score = minimaxInfinity(next2.board, next2.moves, other(turnMark), cpuMark, depth + 1, seen);
+      if (score < worst) worst = score;
+    }
+    delete seen[key];
+    return worst;
+  }
+
+  function chooseCpuMoveInfinity(board, moves, cpuMark, level, rand) {
+    var cells = emptyCells(board);
+    if (cells.length === 0) return -1;
+    if (level === 'easy') return pickRandom(cells, rand);
+
+    if (level === 'normal') {
+      var wins = infinityWinningCells(board, moves, cpuMark);
+      if (wins.length > 0) return pickRandom(wins, rand);
+      var threats = infinityWinningCells(board, moves, other(cpuMark));
+      if (threats.length > 0) return pickRandom(threats, rand);
+      var preferred = [];
+      var order = [4, 0, 2, 6, 8];
+      for (var i = 0; i < order.length; i++) {
+        if (!board[order[i]]) preferred.push(order[i]);
+      }
+      if (preferred.length > 0) return pickRandom(preferred, rand);
+      return pickRandom(cells, rand);
+    }
+
+    // hard: 深さ制限つき先読み。同点の手はランダム
+    var bestScore = -Infinity;
+    var bestCells = [];
+    for (var j = 0; j < cells.length; j++) {
+      var next = applyMove(board, moves, cells[j], cpuMark, 'infinity');
+      var s = minimaxInfinity(next.board, next.moves, other(cpuMark), cpuMark, 1, {});
+      if (s > bestScore) {
+        bestScore = s;
+        bestCells = [cells[j]];
+      } else if (s === bestScore) {
+        bestCells.push(cells[j]);
+      }
+    }
+    return pickRandom(bestCells, rand);
+  }
+
   // コンピューターの手を決める。level: easy / normal / hard
-  function chooseCpuMove(board, cpuMark, level, rand) {
+  // rule: normal（既定）/ infinity。infinity のときは moves（配置順キュー）も渡す
+  function chooseCpuMove(board, cpuMark, level, rand, rule, moves) {
+    if (rule === 'infinity') {
+      return chooseCpuMoveInfinity(board, moves || { O: [], X: [] }, cpuMark, level, rand || Math.random);
+    }
     rand = rand || Math.random;
     var cells = emptyCells(board);
     if (cells.length === 0) return -1;
@@ -435,6 +602,22 @@
   }
 
   function playPlace(mark) { beep(mark === 'O' ? 660 : 440, 0.12, 0, 'triangle'); }
+  function playVanish() {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(220, t + 0.3);
+    gain.gain.setValueAtTime(0.14, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.32);
+  }
   function playWin() { beep(523, 0.15, 0); beep(659, 0.15, 0.12); beep(784, 0.25, 0.24); }
   function playLose() { beep(392, 0.18, 0); beep(330, 0.18, 0.16); beep(262, 0.3, 0.32); }
   function playDraw() { beep(440, 0.15, 0); beep(440, 0.2, 0.18); }
@@ -442,7 +625,7 @@
   // ==========================================
   // 状態
   // ==========================================
-  var settings = { mode: 'cpu', level: 'normal', first: 'O' };
+  var settings = { rule: 'normal', mode: 'cpu', level: 'normal', first: 'O' };
   var state = {
     screen: 'title',        // title / game
     board: [null, null, null, null, null, null, null, null, null],
@@ -451,9 +634,13 @@
     starterMark: 'O',       // この対戦で先攻の記号
     over: false,
     locked: false,          // CPU思考中ロック
+    moves: { O: [], X: [] }, // 配置順キュー（きえるルール用）
+    ghost: null,            // 消えた記号の演出 {idx, mark}
+    lastPlaced: -1,
     score: { p1: 0, p2: 0, draw: 0 }
   };
   var cpuTimer = null;
+  var lastWinLine = null;
 
   function clearCpuTimer() {
     if (cpuTimer !== null) {
@@ -473,6 +660,7 @@
   var scoreEl = $('score');
   var turnEl = $('turn');
   var resultEl = $('result');
+  var guideEl = $('guide');
   var rematchBtn = $('rematchBtn');
   var soundBtn = $('soundBtn');
   var cellEls = [];
@@ -504,24 +692,47 @@
   }
 
   function renderScore() {
+    var drawPart = settings.rule === 'infinity' ? '' : ' ／ ひきわけ ' + state.score.draw;
     if (settings.mode === 'cpu') {
       scoreEl.textContent = 'あなた ' + state.score.p1 +
-        ' ／ コンピューター ' + state.score.p2 +
-        ' ／ ひきわけ ' + state.score.draw;
+        ' ／ コンピューター ' + state.score.p2 + drawPart;
     } else {
       scoreEl.textContent = '1P ' + state.score.p1 +
-        ' ／ 2P ' + state.score.p2 +
-        ' ／ ひきわけ ' + state.score.draw;
+        ' ／ 2P ' + state.score.p2 + drawPart;
     }
   }
 
+  // 消える予告を「自分」として濃く出す記号
+  function perspectiveMark() {
+    if (settings.mode === 'cpu') return state.playerMark;
+    return state.turnMark;
+  }
+
   function render(winLine) {
+    var soon = { O: -1, X: -1 };
+    if (settings.rule === 'infinity' && !state.over) {
+      if (state.moves.O.length === 3) soon.O = state.moves.O[0];
+      if (state.moves.X.length === 3) soon.X = state.moves.X[0];
+    }
+    var mine = perspectiveMark();
     for (var i = 0; i < 9; i++) {
       var mark = state.board[i];
       var el = cellEls[i];
-      el.textContent = mark ? (mark === 'O' ? '◯' : '✕') : '';
-      el.className = 'cell' + (mark ? ' ' + (mark === 'O' ? 'o' : 'x') : '') +
+      var cls = 'cell' + (mark ? ' ' + (mark === 'O' ? 'o' : 'x') : '') +
         (winLine && winLine.indexOf(i) >= 0 ? ' win' : '');
+      if (mark && soon[mark] === i) {
+        cls += mark === mine ? ' soon-mine' : ' soon-other';
+      }
+      el.className = cls;
+      if (mark) {
+        el.innerHTML = '<span class="mark' + (i === state.lastPlaced ? ' pop' : '') + '">' +
+          (mark === 'O' ? '◯' : '✕') + '</span>';
+      } else if (state.ghost && state.ghost.idx === i) {
+        el.innerHTML = '<span class="mark ghost ' + (state.ghost.mark === 'O' ? 'o' : 'x') + '">' +
+          (state.ghost.mark === 'O' ? '◯' : '✕') + '</span>';
+      } else {
+        el.innerHTML = '';
+      }
     }
     renderScore();
     if (!state.over) {
@@ -530,6 +741,14 @@
       } else {
         turnEl.innerHTML = markHtml(state.turnMark) + ' ' + nameOf(state.turnMark) + 'の ばん';
       }
+      if (settings.rule === 'infinity' && state.moves[state.turnMark].length === 3) {
+        guideEl.textContent = 'あと1つ おくと ' + nameOf(state.turnMark) + 'の ふるい ' +
+          (state.turnMark === 'O' ? '◯' : '✕') + 'が きえるよ';
+      } else {
+        guideEl.textContent = '';
+      }
+    } else {
+      guideEl.textContent = '';
     }
   }
 
@@ -543,9 +762,13 @@
   function startMatch(starterMark) {
     clearCpuTimer();
     state.board = [null, null, null, null, null, null, null, null, null];
+    state.moves = { O: [], X: [] };
+    state.ghost = null;
+    state.lastPlaced = -1;
     state.starterMark = starterMark;
     state.turnMark = starterMark;
     state.over = false;
+    lastWinLine = null;
     resultEl.textContent = '';
     rematchBtn.className = 'big-btn hidden';
     render(null);
@@ -580,8 +803,22 @@
   }
 
   function place(idx, mark) {
-    state.board[idx] = mark;
+    var next = applyMove(state.board, state.moves, idx, mark, settings.rule);
+    state.board = next.board;
+    state.moves = next.moves;
+    state.lastPlaced = idx;
+    state.ghost = next.removed >= 0 ? { idx: next.removed, mark: mark } : null;
     playPlace(mark);
+    if (next.removed >= 0) {
+      playVanish();
+      setTimeout(function () {
+        if (state.ghost && state.ghost.idx === next.removed) {
+          state.ghost = null;
+          if (state.screen === 'game') render(state.over ? lastWinLine : null);
+        }
+      }, 460);
+    }
+    // 判定は「置く→古いのが消える」の後の盤面で行う
     var w = winnerOf(state.board);
     if (w) {
       finish(w);
@@ -594,6 +831,7 @@
 
   function finish(w) {
     state.over = true;
+    lastWinLine = w.draw ? null : w.line;
     clearCpuTimer();
     if (w.draw) {
       state.score.draw++;
@@ -622,7 +860,8 @@
       cpuTimer = null;
       state.locked = false;
       if (state.screen !== 'game' || state.over || !isCpuTurn()) return;
-      var idx = chooseCpuMove(state.board.slice(), state.turnMark, settings.level);
+      var idx = chooseCpuMove(state.board.slice(), state.turnMark, settings.level, null, settings.rule,
+        { O: state.moves.O.slice(), X: state.moves.X.slice() });
       if (idx >= 0) place(idx, state.turnMark);
     }, 400);
   }
@@ -656,6 +895,11 @@
 
   function refreshSettingUi() {
     var i, btns;
+    btns = $('ruleOpts').getElementsByTagName('button');
+    for (i = 0; i < btns.length; i++) {
+      btns[i].className = 'opt' + (btns[i].getAttribute('data-rule') === settings.rule ? ' sel' : '');
+    }
+    $('ruleHint').style.display = settings.rule === 'infinity' ? '' : 'none';
     btns = $('modeOpts').getElementsByTagName('button');
     for (i = 0; i < btns.length; i++) {
       btns[i].className = 'opt' + (btns[i].getAttribute('data-mode') === settings.mode ? ' sel' : '');
@@ -692,6 +936,7 @@
       })(btns[i]);
     }
   }
+  bindOpts('ruleOpts', 'data-rule', 'rule');
   bindOpts('modeOpts', 'data-mode', 'mode');
   bindOpts('levelOpts', 'data-level', 'level');
   bindOpts('firstOpts', 'data-first', 'first');
@@ -732,6 +977,7 @@
   window.Marubatsu = {
     LINES: LINES,
     winnerOf: winnerOf,
+    applyMove: applyMove,
     chooseCpuMove: chooseCpuMove,
     getState: function () {
       return {
@@ -742,8 +988,9 @@
         starterMark: state.starterMark,
         over: state.over,
         locked: state.locked,
+        moves: { O: state.moves.O.slice(), X: state.moves.X.slice() },
         score: { p1: state.score.p1, p2: state.score.p2, draw: state.score.draw },
-        settings: { mode: settings.mode, level: settings.level, first: settings.first }
+        settings: { rule: settings.rule, mode: settings.mode, level: settings.level, first: settings.first }
       };
     }
   };
