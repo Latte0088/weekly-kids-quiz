@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>よんもく ならべ | こどもの あそびば</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #07090f;
+    color: #e8f2ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    font-family: "M PLUS Rounded 1c", sans-serif;
+  }
+  .site-bar {
+    width: 100%;
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: #0b1120;
+    border-bottom: 1px solid #2a3550;
+  }
+  .site-bar a {
+    color: #a9c6e8;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    border: 2px solid #33496e;
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    touch-action: manipulation;
+  }
+  .site-bar .ttl {
+    color: #5f7ca3;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  #soundBtn {
+    background: #0b1120;
+    color: #a9c6e8;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    border: 2px solid #33496e;
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  main {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px 14px;
+    gap: 10px;
+    min-height: 0;
+  }
+  h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-shadow: 0 0 18px rgba(56, 225, 255, 0.55);
+  }
+  h1 .r { color: #ff4d6d; }
+  h1 .y { color: #ffd23c; }
+  .panel {
+    width: 100%;
+    background: #0b1120;
+    border: 1px solid #2a3550;
+    border-radius: 18px;
+    box-shadow: 0 0 30px rgba(0, 150, 255, 0.12);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .group-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: #a9c6e8;
+    margin-bottom: 6px;
+  }
+  .opts { display: flex; gap: 8px; }
+  .opt {
+    flex: 1 1 0;
+    background: #101a30;
+    color: #cfe4ff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    border: 2px solid #33496e;
+    border-radius: 14px;
+    padding: 12px 4px;
+    min-height: 48px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .opt.sel {
+    background: #123a5e;
+    border-color: #38e1ff;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(56, 225, 255, 0.45);
+  }
+  .big-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #1d7fd1, #1463a8);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    border: 2px solid #38e1ff;
+    border-radius: 16px;
+    padding: 14px 4px;
+    min-height: 60px;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 0 18px rgba(56, 225, 255, 0.35);
+  }
+  .sub-btn {
+    flex: 1 1 0;
+    background: #101a30;
+    color: #cfe4ff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    border: 2px solid #33496e;
+    border-radius: 14px;
+    padding: 12px 4px;
+    min-height: 54px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #score {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffe27a;
+    text-shadow: 0 0 12px rgba(255, 210, 60, 0.4);
+    text-align: center;
+  }
+  #turn {
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    min-height: 32px;
+  }
+  #turn .r { color: #ff4d6d; }
+  #turn .y { color: #ffd23c; }
+  #preview {
+    width: min(94vw, 420px);
+    width: min(94vw, 420px, 62vh);
+    width: min(94vw, 420px, 62dvh);
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .preview-slot {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #board {
+    width: min(94vw, 420px);
+    width: min(94vw, 420px, 62vh);
+    width: min(94vw, 420px, 62dvh);
+    aspect-ratio: 7 / 6;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 6px;
+    padding: 8px;
+    background: linear-gradient(180deg, #1450a0, #0d3570);
+    border: 2px solid #2a6ac0;
+    border-radius: 18px;
+    box-shadow: 0 0 30px rgba(20, 110, 255, 0.35);
+  }
+  .cell {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+  }
+  .hole {
+    width: 92%;
+    height: 92%;
+    border-radius: 50%;
+    background: #071426;
+    border: 2px solid rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .coin {
+    width: 88%;
+    height: 88%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .coin.r {
+    background: radial-gradient(circle at 35% 30%, #ff8fa5, #ff2e55 60%, #c40f38);
+    box-shadow: 0 0 12px rgba(255, 46, 85, 0.65), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+  }
+  .coin.y {
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd23c 60%, #d99a06);
+    box-shadow: 0 0 12px rgba(255, 210, 60, 0.6), inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+    color: rgba(120, 70, 0, 0.55);
+  }
+  .coin.ghost { opacity: 0.45; box-shadow: none; }
+  .coin.falling { animation: coinFall 0.45s ease-in; }
+  @keyframes coinFall {
+    0% { transform: translateY(calc(var(--fall, 0px) * -1)); }
+    70% { transform: translateY(0); }
+    85% { transform: translateY(-12%); }
+    100% { transform: translateY(0); }
+  }
+  .cell.col-full .hole { opacity: 0.4; }
+  .cell.win .coin {
+    outline: 3px solid #ffffff;
+    animation: winPulse 0.7s ease-in-out infinite;
+  }
+  @keyframes winPulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.12); filter: brightness(1.45); }
+  }
+  #result {
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    min-height: 38px;
+    color: #ffe27a;
+    text-shadow: 0 0 16px rgba(255, 210, 60, 0.55);
+  }
+  .btn-row { display: flex; gap: 10px; width: 100%; max-width: 420px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<nav class="site-bar">
+  <a href="../">← ゲームへ もどる</a>
+  <span class="ttl">よんもく ならべ</span>
+  <button id="soundBtn" type="button" aria-pressed="true">🔊 おと</button>
+</nav>
+
+<main>
+  <!-- タイトル画面（設定） -->
+  <section id="titleScreen" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+    <h1><span class="r">●</span>よんもく ならべ<span class="y">●</span></h1>
+    <div class="panel">
+      <div>
+        <div class="group-label">だれと あそぶ？</div>
+        <div class="opts" id="modeOpts">
+          <button type="button" class="opt" data-mode="pvp">👬 ふたりで</button>
+          <button type="button" class="opt sel" data-mode="cpu">🤖 コンピューターと</button>
+        </div>
+      </div>
+      <div id="levelGroup">
+        <div class="group-label">コンピューターの つよさ</div>
+        <div class="opts" id="levelOpts">
+          <button type="button" class="opt" data-level="easy">よわい</button>
+          <button type="button" class="opt sel" data-level="normal">ふつう</button>
+          <button type="button" class="opt" data-level="hard">つよい</button>
+        </div>
+      </div>
+      <div>
+        <div class="group-label" id="firstLabel">あなたは どっち？（あなたは あか）</div>
+        <div class="opts" id="firstOpts">
+          <button type="button" class="opt sel" data-first="p1">さき</button>
+          <button type="button" class="opt" data-first="p2">あと</button>
+          <button type="button" class="opt" data-first="random">ランダム</button>
+        </div>
+      </div>
+      <button type="button" class="big-btn" id="startBtn">▶ スタート</button>
+    </div>
+  </section>
+
+  <!-- 対戦画面 -->
+  <section id="gameScreen" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;">
+    <div id="score"></div>
+    <div id="turn"></div>
+    <div id="preview"></div>
+    <div id="board"></div>
+    <div id="result"></div>
+    <div class="btn-row">
+      <button type="button" class="big-btn hidden" id="rematchBtn" style="flex:1 1 0;">もういっかい</button>
+      <button type="button" class="sub-btn" id="backBtn">タイトルにもどる</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ==========================================
+  // 定数・純粋ロジック（テストからも使う）
+  // ==========================================
+  var ROWS = 6;
+  var COLS = 7;
+  var DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]]; // 横・縦・右下がり・左下がり
+  var CENTER_ORDER = [3, 2, 4, 1, 5, 0, 6];
+
+  function other(color) { return color === 'R' ? 'Y' : 'R'; }
+
+  function emptyBoard() {
+    var board = [];
+    for (var r = 0; r < ROWS; r++) {
+      var row = [];
+      for (var c = 0; c < COLS; c++) row.push(null);
+      board.push(row);
+    }
+    return board;
+  }
+
+  function copyBoard(board) {
+    var next = [];
+    for (var r = 0; r < ROWS; r++) next.push(board[r].slice());
+    return next;
+  }
+
+  // 列 col の一番下の空きマスの行。満杯なら -1
+  function dropRow(board, col) {
+    for (var r = ROWS - 1; r >= 0; r--) {
+      if (!board[r][col]) return r;
+    }
+    return -1;
+  }
+
+  function validCols(board) {
+    var cols = [];
+    for (var c = 0; c < COLS; c++) {
+      if (dropRow(board, c) >= 0) cols.push(c);
+    }
+    return cols;
+  }
+
+  // (row,col) に置いたコインを起点に4方向を数える。
+  // 4個以上並んでいれば {mark, cells:[[r,c],...]}（並んだ分すべて）、なければ null
+  function winnerFrom(board, row, col) {
+    var mark = board[row][col];
+    if (!mark) return null;
+    for (var d = 0; d < DIRS.length; d++) {
+      var dr = DIRS[d][0], dc = DIRS[d][1];
+      var cells = [[row, col]];
+      var r, c, s;
+      for (s = 1; s < COLS; s++) {
+        r = row + dr * s; c = col + dc * s;
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS || board[r][c] !== mark) break;
+        cells.push([r, c]);
+      }
+      for (s = 1; s < COLS; s++) {
+        r = row - dr * s; c = col - dc * s;
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS || board[r][c] !== mark) break;
+        cells.push([r, c]);
+      }
+      if (cells.length >= 4) return { mark: mark, cells: cells };
+    }
+    return null;
+  }
+
+  // 盤面全体の勝敗。勝者 {mark, cells} / 引き分け {draw:true} / 続行中 null
+  function winnerOf(board) {
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        if (board[r][c]) {
+          var w = winnerFrom(board, r, c);
+          if (w) return w;
+        }
+      }
+    }
+    if (validCols(board).length === 0) return { draw: true };
+    return null;
+  }
+
+  function pickRandom(items, rand) {
+    return items[Math.floor(rand() * items.length)];
+  }
+
+  // color が次の1手で勝てる列の一覧
+  function winningCols(board, color) {
+    var cols = validCols(board);
+    var wins = [];
+    for (var i = 0; i < cols.length; i++) {
+      var r = dropRow(board, cols[i]);
+      board[r][cols[i]] = color;
+      if (winnerFrom(board, r, cols[i])) wins.push(cols[i]);
+      board[r][cols[i]] = null;
+    }
+    return wins;
+  }
+
+  // ---- つよい：深さ制限ミニマックス＋アルファベータ ----
+  function evaluateWindow(cells, cpu) {
+    var mine = 0, theirs = 0, empty = 0;
+    for (var i = 0; i < 4; i++) {
+      if (cells[i] === cpu) mine++;
+      else if (cells[i]) theirs++;
+      else empty++;
+    }
+    if (mine === 4) return 100000;
+    if (theirs === 4) return -100000;
+    if (mine === 3 && empty === 1) return 80;
+    if (theirs === 3 && empty === 1) return -90;
+    if (mine === 2 && empty === 2) return 12;
+    if (theirs === 2 && empty === 2) return -12;
+    if (mine === 1 && empty === 3) return 2;
+    if (theirs === 1 && empty === 3) return -2;
+    return 0;
+  }
+
+  function evaluate(board, cpu) {
+    var score = 0;
+    var r, c, i;
+    // 中央列を重視
+    for (r = 0; r < ROWS; r++) {
+      if (board[r][3] === cpu) score += 6;
+      else if (board[r][3]) score -= 6;
+    }
+    // 4マスの窓を全方向走査
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
+        for (var d = 0; d < DIRS.length; d++) {
+          var dr = DIRS[d][0], dc = DIRS[d][1];
+          var endR = r + dr * 3, endC = c + dc * 3;
+          if (endR < 0 || endR >= ROWS || endC < 0 || endC >= COLS) continue;
+          var cells = [];
+          for (i = 0; i < 4; i++) cells.push(board[r + dr * i][c + dc * i]);
+          score += evaluateWindow(cells, cpu);
+        }
+      }
+    }
+    return score;
+  }
+
+  function minimax(board, turn, cpu, depth, alpha, beta) {
+    var cols = validCols(board);
+    if (cols.length === 0) return 0; // 引き分け
+    if (depth === 0) return evaluate(board, cpu);
+    var ordered = [];
+    for (var k = 0; k < CENTER_ORDER.length; k++) {
+      if (cols.indexOf(CENTER_ORDER[k]) >= 0) ordered.push(CENTER_ORDER[k]);
+    }
+    var i, r, score;
+    if (turn === cpu) {
+      var best = -Infinity;
+      for (i = 0; i < ordered.length; i++) {
+        r = dropRow(board, ordered[i]);
+        board[r][ordered[i]] = turn;
+        score = winnerFrom(board, r, ordered[i])
+          ? 100000 + depth
+          : minimax(board, other(turn), cpu, depth - 1, alpha, beta);
+        board[r][ordered[i]] = null;
+        if (score > best) best = score;
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+    var worst = Infinity;
+    for (i = 0; i < ordered.length; i++) {
+      r = dropRow(board, ordered[i]);
+      board[r][ordered[i]] = turn;
+      score = winnerFrom(board, r, ordered[i])
+        ? -100000 - depth
+        : minimax(board, other(turn), cpu, depth - 1, alpha, beta);
+      board[r][ordered[i]] = null;
+      if (score < worst) worst = score;
+      if (worst < beta) beta = worst;
+      if (alpha >= beta) break;
+    }
+    return worst;
+  }
+
+  function chooseCpuMove(board, cpu, level, rand) {
+    rand = rand || Math.random;
+    var cols = validCols(board);
+    if (cols.length === 0) return -1;
+
+    if (level === 'easy') return pickRandom(cols, rand);
+
+    if (level === 'normal') {
+      var wins = winningCols(board, cpu);
+      if (wins.length > 0) return pickRandom(wins, rand);
+      var threats = winningCols(board, other(cpu));
+      if (threats.length > 0) return pickRandom(threats, rand);
+      // 中央寄りを優先した重み付きランダム
+      var weights = [1, 2, 3, 4, 3, 2, 1];
+      var total = 0, i;
+      for (i = 0; i < cols.length; i++) total += weights[cols[i]];
+      var pick = rand() * total;
+      for (i = 0; i < cols.length; i++) {
+        pick -= weights[cols[i]];
+        if (pick < 0) return cols[i];
+      }
+      return cols[cols.length - 1];
+    }
+
+    // hard: 深さ5の先読み。同点の手はランダム
+    var work = copyBoard(board);
+    var bestScore = -Infinity;
+    var bestCols = [];
+    for (var j = 0; j < CENTER_ORDER.length; j++) {
+      var col = CENTER_ORDER[j];
+      if (cols.indexOf(col) < 0) continue;
+      var r = dropRow(work, col);
+      work[r][col] = cpu;
+      var s = winnerFrom(work, r, col)
+        ? 100000
+        : minimax(work, other(cpu), cpu, 4, -Infinity, Infinity);
+      work[r][col] = null;
+      if (s > bestScore) {
+        bestScore = s;
+        bestCols = [col];
+      } else if (s === bestScore) {
+        bestCols.push(col);
+      }
+    }
+    return pickRandom(bestCols, rand);
+  }
+
+  // ==========================================
+  // 音（Web Audio API）
+  // ==========================================
+  var SOUND_KEY = 'connect-four-sound';
+  var soundOn = true;
+  try {
+    soundOn = window.localStorage.getItem(SOUND_KEY) !== 'off';
+  } catch (e) { /* 保存できない環境では既定のまま */ }
+
+  var audioCtx = null;
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function beep(freq, dur, delay, type) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playDrop() {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(320, t);
+    osc.frequency.exponentialRampToValueAtTime(90, t + 0.16);
+    gain.gain.setValueAtTime(0.22, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  }
+  function playWin() { beep(523, 0.15, 0); beep(659, 0.15, 0.12); beep(784, 0.25, 0.24); }
+  function playLose() { beep(392, 0.18, 0); beep(330, 0.18, 0.16); beep(262, 0.3, 0.32); }
+  function playDraw() { beep(440, 0.15, 0); beep(440, 0.2, 0.18); }
+
+  // ==========================================
+  // 状態
+  // ==========================================
+  var settings = { mode: 'cpu', level: 'normal', first: 'p1' };
+  var state = {
+    screen: 'title',        // title / game
+    board: emptyBoard(),
+    turn: 'R',              // いまの手番の色
+    starter: 'R',           // この対戦で先攻の色
+    over: false,
+    locked: false,          // 落下アニメーション中・CPU思考中ロック
+    falling: null,          // 落下中のコイン {row, col}
+    previewCol: 3,
+    score: { p1: 0, p2: 0, draw: 0 }
+  };
+  var timers = [];
+  var generation = 0;       // 画面遷移で古いタイマーを無効化する
+  var lastWinCells = null;
+
+  function later(fn, ms) {
+    var gen = generation;
+    var id = setTimeout(function () {
+      if (gen !== generation) return;
+      fn();
+    }, ms);
+    timers.push(id);
+    return id;
+  }
+
+  function clearTimers() {
+    generation++;
+    for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+    timers = [];
+    state.locked = false;
+    state.falling = null;
+  }
+
+  // ==========================================
+  // DOM
+  // ==========================================
+  function $(id) { return document.getElementById(id); }
+  var titleScreen = $('titleScreen');
+  var gameScreen = $('gameScreen');
+  var boardEl = $('board');
+  var previewEl = $('preview');
+  var scoreEl = $('score');
+  var turnEl = $('turn');
+  var resultEl = $('result');
+  var rematchBtn = $('rematchBtn');
+  var soundBtn = $('soundBtn');
+  var cellEls = [];    // cellEls[row][col]
+  var previewEls = [];
+
+  for (var pc = 0; pc < COLS; pc++) {
+    var slot = document.createElement('div');
+    slot.className = 'preview-slot';
+    slot.setAttribute('data-preview', String(pc));
+    previewEl.appendChild(slot);
+    previewEls.push(slot);
+  }
+
+  for (var r0 = 0; r0 < ROWS; r0++) {
+    var rowEls = [];
+    for (var c0 = 0; c0 < COLS; c0++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cell';
+      btn.setAttribute('data-row', String(r0));
+      btn.setAttribute('data-col', String(c0));
+      btn.setAttribute('aria-label', (c0 + 1) + 'れつめ');
+      (function (col) {
+        btn.addEventListener('click', function () { onColumnTap(col); });
+        btn.addEventListener('pointerenter', function () {
+          state.previewCol = col;
+          renderPreview();
+        });
+      })(c0);
+      btn.innerHTML = '<span class="hole"></span>';
+      boardEl.appendChild(btn);
+      rowEls.push(btn);
+    }
+    cellEls.push(rowEls);
+  }
+
+  function coinHtml(color, extraClass) {
+    return '<span class="coin ' + (color === 'R' ? 'r' : 'y') +
+      (extraClass ? ' ' + extraClass : '') + '">★</span>';
+  }
+
+  // 色→プレイヤー名（1P/あなた=赤、2P/コンピューター=黄で固定）
+  function nameOf(color) {
+    if (settings.mode === 'cpu') return color === 'R' ? 'あなた' : 'コンピューター';
+    return color === 'R' ? '1P' : '2P';
+  }
+
+  function colorName(color) { return color === 'R' ? 'あか' : 'きいろ'; }
+
+  function isCpuTurn() {
+    return settings.mode === 'cpu' && state.turn === 'Y';
+  }
+
+  function renderScore() {
+    if (settings.mode === 'cpu') {
+      scoreEl.textContent = 'あなた ' + state.score.p1 +
+        ' ／ コンピューター ' + state.score.p2 + ' ／ ひきわけ ' + state.score.draw;
+    } else {
+      scoreEl.textContent = '1P ' + state.score.p1 +
+        ' ／ 2P ' + state.score.p2 + ' ／ ひきわけ ' + state.score.draw;
+    }
+  }
+
+  function renderPreview() {
+    for (var c = 0; c < COLS; c++) {
+      var show = !state.over && state.screen === 'game' &&
+        c === state.previewCol && dropRow(state.board, c) >= 0;
+      previewEls[c].innerHTML = show ? coinHtml(state.turn, 'ghost') : '';
+    }
+  }
+
+  function render(winCells) {
+    var full = [];
+    for (var c = 0; c < COLS; c++) full.push(dropRow(state.board, c) < 0);
+    for (var r = 0; r < ROWS; r++) {
+      for (var cc = 0; cc < COLS; cc++) {
+        var el = cellEls[r][cc];
+        var color = state.board[r][cc];
+        var isWin = false;
+        if (winCells) {
+          for (var i = 0; i < winCells.length; i++) {
+            if (winCells[i][0] === r && winCells[i][1] === cc) isWin = true;
+          }
+        }
+        el.className = 'cell' + (full[cc] ? ' col-full' : '') + (isWin ? ' win' : '');
+        var hole = el.firstChild;
+        if (color) {
+          var falling = state.falling && state.falling.row === r && state.falling.col === cc;
+          hole.innerHTML = coinHtml(color, falling ? 'falling' : '');
+          if (falling) {
+            var cellH = el.offsetHeight || 48;
+            hole.firstChild.style.setProperty('--fall', String((r + 1) * (cellH + 6)) + 'px');
+          }
+        } else {
+          hole.innerHTML = '';
+        }
+      }
+    }
+    renderScore();
+    renderPreview();
+    if (!state.over) {
+      if (isCpuTurn()) {
+        turnEl.innerHTML = '🤖 コンピューターが かんがえちゅう…';
+      } else {
+        turnEl.innerHTML = '<span class="' + (state.turn === 'R' ? 'r' : 'y') + '">●</span> ' +
+          colorName(state.turn) + ' ' + nameOf(state.turn) + 'の ばん';
+      }
+    }
+  }
+
+  // ==========================================
+  // ゲーム進行
+  // ==========================================
+  function startMatch(starter) {
+    clearTimers();
+    state.board = emptyBoard();
+    state.starter = starter;
+    state.turn = starter;
+    state.over = false;
+    state.previewCol = 3;
+    lastWinCells = null;
+    resultEl.textContent = '';
+    rematchBtn.className = 'big-btn hidden';
+    render(null);
+    maybeCpuMove();
+  }
+
+  function firstMatchStarter() {
+    if (settings.first === 'random') return Math.random() < 0.5 ? 'R' : 'Y';
+    return settings.first === 'p1' ? 'R' : 'Y';
+  }
+
+  function rematchStarter() {
+    if (settings.first === 'random') return firstMatchStarter();
+    return other(state.starter);
+  }
+
+  function drop(col, color) {
+    var row = dropRow(state.board, col);
+    if (row < 0) return;
+    state.board[row][col] = color;
+    state.falling = { row: row, col: col };
+    state.locked = true;
+    render(null);
+    // コインが着地するころに音と判定
+    later(function () { playDrop(); }, 300);
+    later(function () {
+      state.falling = null;
+      state.locked = false;
+      var w = winnerFrom(state.board, row, col);
+      if (w) {
+        finish(w);
+        return;
+      }
+      if (validCols(state.board).length === 0) {
+        finish({ draw: true });
+        return;
+      }
+      state.turn = other(color);
+      render(null);
+      maybeCpuMove();
+    }, 460);
+  }
+
+  function finish(w) {
+    state.over = true;
+    lastWinCells = w.draw ? null : w.cells;
+    if (w.draw) {
+      state.score.draw++;
+      resultEl.textContent = '🤝 ひきわけ！';
+      turnEl.textContent = '';
+      playDraw();
+      render(null);
+    } else {
+      if (w.mark === 'R') state.score.p1++; else state.score.p2++;
+      resultEl.textContent = '🎉 ' + nameOf(w.mark) + 'の かち！';
+      turnEl.textContent = '';
+      if (settings.mode === 'cpu' && w.mark !== 'R') playLose(); else playWin();
+      render(w.cells);
+    }
+    rematchBtn.className = 'big-btn';
+  }
+
+  function maybeCpuMove() {
+    if (state.over || !isCpuTurn()) return;
+    state.locked = true;
+    render(null);
+    later(function () {
+      state.locked = false;
+      if (state.screen !== 'game' || state.over || !isCpuTurn()) return;
+      var col = chooseCpuMove(state.board, 'Y', settings.level, null);
+      if (col >= 0) drop(col, 'Y');
+    }, 400);
+  }
+
+  function onColumnTap(col) {
+    ensureAudio();
+    state.previewCol = col;
+    if (state.screen !== 'game' || state.over || state.locked) {
+      renderPreview();
+      return;
+    }
+    if (isCpuTurn()) return;
+    if (dropRow(state.board, col) < 0) return;
+    drop(col, state.turn);
+  }
+
+  // ==========================================
+  // 画面遷移・設定
+  // ==========================================
+  function showTitle() {
+    clearTimers();
+    state.screen = 'title';
+    state.score = { p1: 0, p2: 0, draw: 0 };
+    titleScreen.className = '';
+    titleScreen.style.display = 'flex';
+    gameScreen.className = 'hidden';
+  }
+
+  function showGame() {
+    state.screen = 'game';
+    titleScreen.className = 'hidden';
+    gameScreen.className = '';
+    gameScreen.style.display = 'flex';
+  }
+
+  function refreshSettingUi() {
+    var i, btns;
+    btns = $('modeOpts').getElementsByTagName('button');
+    for (i = 0; i < btns.length; i++) {
+      btns[i].className = 'opt' + (btns[i].getAttribute('data-mode') === settings.mode ? ' sel' : '');
+    }
+    btns = $('levelOpts').getElementsByTagName('button');
+    for (i = 0; i < btns.length; i++) {
+      btns[i].className = 'opt' + (btns[i].getAttribute('data-level') === settings.level ? ' sel' : '');
+    }
+    btns = $('firstOpts').getElementsByTagName('button');
+    for (i = 0; i < btns.length; i++) {
+      btns[i].className = 'opt' + (btns[i].getAttribute('data-first') === settings.first ? ' sel' : '');
+    }
+    $('levelGroup').style.display = settings.mode === 'cpu' ? '' : 'none';
+    if (settings.mode === 'cpu') {
+      $('firstLabel').textContent = 'あなたは どっち？（あなたは あか）';
+      btns[0].textContent = 'さき';
+      btns[1].textContent = 'あと';
+    } else {
+      $('firstLabel').textContent = 'どっちが さき？（1Pは あか、2Pは きいろ）';
+      btns[0].textContent = '1Pが さき';
+      btns[1].textContent = '2Pが さき';
+    }
+  }
+
+  function bindOpts(id, attr, key) {
+    var btns = $(id).getElementsByTagName('button');
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          ensureAudio();
+          settings[key] = btn.getAttribute(attr);
+          refreshSettingUi();
+        });
+      })(btns[i]);
+    }
+  }
+  bindOpts('modeOpts', 'data-mode', 'mode');
+  bindOpts('levelOpts', 'data-level', 'level');
+  bindOpts('firstOpts', 'data-first', 'first');
+
+  $('startBtn').addEventListener('click', function () {
+    ensureAudio();
+    state.score = { p1: 0, p2: 0, draw: 0 };
+    showGame();
+    startMatch(firstMatchStarter());
+  });
+
+  rematchBtn.addEventListener('click', function () {
+    ensureAudio();
+    startMatch(rematchStarter());
+  });
+
+  $('backBtn').addEventListener('click', function () {
+    showTitle();
+  });
+
+  function renderSoundBtn() {
+    soundBtn.textContent = soundOn ? '🔊 おと' : '🔇 おと';
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  }
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    try {
+      window.localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
+    } catch (e) { /* 保存できない環境では無視 */ }
+    renderSoundBtn();
+    if (soundOn) { ensureAudio(); beep(660, 0.1, 0, 'triangle'); }
+  });
+
+  refreshSettingUi();
+  renderSoundBtn();
+
+  // テスト用フック（表示には影響しない）
+  window.ConnectFour = {
+    ROWS: ROWS,
+    COLS: COLS,
+    dropRow: dropRow,
+    validCols: validCols,
+    winnerFrom: winnerFrom,
+    winnerOf: winnerOf,
+    chooseCpuMove: chooseCpuMove,
+    getState: function () {
+      return {
+        screen: state.screen,
+        board: copyBoard(state.board),
+        turn: state.turn,
+        starter: state.starter,
+        over: state.over,
+        locked: state.locked,
+        score: { p1: state.score.p1, p2: state.score.p2, draw: state.score.draw },
+        settings: { mode: settings.mode, level: settings.level, first: settings.first }
+      };
+    },
+    // テストで局面を作るための最小限のフック
+    setBoardForTest: function (board, turn) {
+      clearTimers();
+      state.board = copyBoard(board);
+      state.turn = turn || 'R';
+      state.over = false;
+      lastWinCells = null;
+      resultEl.textContent = '';
+      render(null);
+    }
+  };
+})();
+</script>
+</body>
+</html>
