@@ -49,6 +49,16 @@ test("よんもく: 満杯の列には置けない", async ({ page }) => {
     window.ConnectFour.setBoardForTest(board, "R");
   });
   await expect(page.locator('[data-row="0"][data-col="0"]')).toHaveClass(/col-full/);
+  // 満杯の列も薄く表示されない
+  const opacities = await page.evaluate(() => {
+    const cell = document.querySelector('[data-row="0"][data-col="0"]');
+    return [
+      getComputedStyle(cell).opacity,
+      getComputedStyle(cell.firstChild).opacity,
+      getComputedStyle(cell.querySelector(".coin")).opacity,
+    ];
+  });
+  expect(opacities).toEqual(["1", "1", "1"]);
   await page.locator('[data-col="0"]').first().click();
   await page.waitForTimeout(600);
   const st = await page.evaluate(() => window.ConnectFour.getState());
